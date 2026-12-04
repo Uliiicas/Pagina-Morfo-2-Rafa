@@ -145,13 +145,13 @@
  {
   "id": "san_expedito",
   "name": "San Expedito",
-  "x": -11.94,
-  "y": -225.99,
-  "ground": 0.1,
-  "eye": 1.75,
-  "cls": 6,
+  "x": -8.02,
+  "y": -250.98,
+  "ground": 0.05,
+  "eye": 1.7,
+  "cls": 5,
   "bridge": false,
-  "moved": 0.1
+  "moved": 0.0
  },
  {
   "id": "laguna_reflejos",
@@ -167,13 +167,13 @@
  {
   "id": "area_ecumenica",
   "name": "Área Ecuménica",
-  "x": -25.93,
-  "y": -288.07,
+  "x": -21.06,
+  "y": -281.47,
   "ground": 0.1,
   "eye": 1.75,
   "cls": 6,
   "bridge": false,
-  "moved": 0.1
+  "moved": 3.5
  },
  {
   "id": "paseo_artesanos",

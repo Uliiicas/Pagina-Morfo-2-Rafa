@@ -6,11 +6,11 @@ VERSION = sys.argv[1] if len(sys.argv) > 1 else '0.1'
 P = json.load(open(f'{GEN}/points.json'))
 T = json.load(open(f'{GEN}/plan_T.json'))
 LOOK = {
- 'patio_urbano': (30, 250), 'aguas_danzantes': (110, 165), 'bosque_lapachos': (0, 60), 'paseo_escultorico': (-30, 99),
- 'anfiteatro_inundable': (-38, 44), 'estar_norte': (20, 40), 'pabellon': (0, 22), 'murales': (92, 70), 'muelles': (0, -20),
+ 'patio_urbano': (30, 250), 'aguas_danzantes': (70, 178), 'bosque_lapachos': (0, 60), 'paseo_escultorico': (-30, 99),
+ 'anfiteatro_inundable': (-38, 44), 'estar_norte': (20, 40), 'pabellon': (58, 60), 'murales': (92, 70), 'muelles': (0, -20),
  'circuito_panoramico': (-25, -130), 'mirador_camalotal': (0, -60), 'mirador_escultorico': (0, 0),
- 'esculturas_fabriciano': (-28, -128), 'san_expedito': (-6, -235), 'laguna_reflejos': (-60, -250),
- 'area_ecumenica': (-60, -262), 'paseo_artesanos': (-70, -352), 'area_picnics': (-70, -352),
+ 'esculturas_fabriciano': (-28, -128), 'san_expedito': (-10, -225), 'laguna_reflejos': (-60, -250),
+ 'area_ecumenica': (-15, -300), 'paseo_artesanos': (-70, -352), 'area_picnics': (-70, -352),
  'anfiteatro_todaro': (-150, -400), 'area_limnologica': (-105, -455), 'aula_abierta': (-125, -515)}
 DESC = {
  'patio_urbano': 'Remate norte del sistema: la cinta se ramifica alrededor de un espejo de agua urbano.',
@@ -19,16 +19,16 @@ DESC = {
  'paseo_escultorico': 'Esculturas sobre pedestales en el borde de agua, a lo largo de la cinta.',
  'anfiteatro_inundable': 'Gradas que descienden al agua (+0,10 / ±0,00 / −0,30 / −0,60) frente al Escenario Flotante «El Camalote».',
  'estar_norte': 'Plaza de estar entre el pabellón y el bosque de lapachos.',
- 'pabellon': 'Pabellón y servicios bajo las láminas de la cinta, sobre la laguna.',
+ 'pabellon': 'Pabellón y servicios: losas gruesas de hormigón en voladizo sobre volúmenes de piedra terracota (render 1).',
  'murales': 'Muro de murales colectivos sobre la calle, bajo una cubierta lineal.',
  'muelles': 'Muelles sobre la Laguna del Cincel y la Escena.',
  'circuito_panoramico': 'La cinta cruza la laguna como pasarela a +0,50.',
  'mirador_camalotal': 'Muelle-mirador hacia el interior de la laguna (+0,20).',
  'mirador_escultorico': 'Rampa elevada que remata en el mirador a +3,00 sobre el agua.',
  'esculturas_fabriciano': 'Esculturas en el agua, al sur de la laguna mayor.',
- 'san_expedito': 'Gruta de San Expedito bajo una vela de la cinta (Dimensión simbólica y ecuménica).',
+ 'san_expedito': 'Gruta de San Expedito bajo una vela triangular de hormigón que nace del suelo y se eleva hacia el agua (renders 3 y 5).',
  'laguna_reflejos': 'Borde oeste de la Laguna de los Reflejos.',
- 'area_ecumenica': 'Espacio de recogimiento: la cinta se pliega como cubierta sobre el agua (Corte A-A).',
+ 'area_ecumenica': 'Espacio de recogimiento: cáscara de hormigón que se levanta sobre las gradas hacia el agua (render 2 y Corte A-A).',
  'paseo_artesanos': 'Paseo de artesanos, patio de comidas y food trucks.',
  'area_picnics': 'Área de picnics junto a la Laguna del Encuentro.',
  'anfiteatro_todaro': 'Anfiteatro Todaro, del otro lado de la avenida.',

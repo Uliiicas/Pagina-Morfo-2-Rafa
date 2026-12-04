@@ -42,8 +42,8 @@ escala **6,363 px/m** (lámina a 1:1000), error visual < 1 m. Los textos del pan
 |---|---|---|
 | Nivel del agua | −0,45 | Entre las gradas −0,30 y −0,60 del "anfiteatro inundable" |
 | Escalones del fondo | −0,80 / −1,20 / −1,60 a 7 m y 16 m del borde | Medido sobre las curvas de la Laguna de los Reflejos |
-| Forma 3D de las cubiertas | Láminas que "se despegan" del suelo, con altura creciente desde un punto de apoyo | Concepto ("la cinta emerge del territorio") + Corte A-A |
-| Velas perforadas | San Expedito y remate norte como celosías | Renders 1 y 3 |
+| Forma 3D de las cubiertas (v0.2) | Planta del DWG (0_PROYECCION); la forma en altura se tomó de los renders: San Expedito y Área Ecuménica son velas/cáscaras de hormigón claro que nacen del suelo en un vértice y suben hacia el agua (~8 m y ~7,5 m); Pabellón con losas gruesas en voladizo sobre volúmenes de piedra; Aula Abierta como bóveda de ~6 m | Renders 1, 2, 3 y 5. Las alturas exactas son estimadas a escala de las personas de los renders; el Corte A-A da valores algo menores (~4,5 y ~6 m) |
+| Velas perforadas (v0.2) | Solo el remate norte: forma de cuerno perforada, apoyada en la punta sobre el agua, brazos hasta ~14 m. El contorno del DWG está abierto y se cerró con una envolvente cóncava | Renders 1, 3 y 5 |
 | Especies | Verde del plano = palmera (35 %) o latifoliada | Renders |
 | Edificios del entorno | Alturas 3–21 m al azar por lote, torres de ladrillo en 6 posiciones | Renders y corte; no hay datos por lote |
 | Esculturas | Formas abstractas | Solo se conoce su ubicación |
@@ -52,7 +52,7 @@ escala **6,363 px/m** (lámina a 1:1000), error visual < 1 m. Los textos del pan
 
 ## 6. Información que falta (para mejorar la fidelidad)
 
-1. Cortes/vistas de las cubiertas del Pabellón, Aula Abierta y remate norte (solo hay planta).
+1. Cortes/vistas acotadas de las cubiertas (alturas exactas de las velas de San Expedito, Área Ecuménica y del remate norte; Pabellón y Aula Abierta solo tienen planta y vistas lejanas).
 2. Diseño de las esculturas y del Escenario Flotante "El Camalote".
 3. Nivel de agua de proyecto.
 4. Orientación norte confirmada.

@@ -1,5 +1,5 @@
 {
- "version": "0.1",
+ "version": "0.2",
  "title": "Parque Urbano Apyra'y",
  "viewer": {
   "fov": 75
@@ -32,7 +32,8 @@
    "heading": 246.8,
    "pano": {
     "1k": "assets/pano/patio_urbano/1k.jpg",
-    "2k": "assets/pano/patio_urbano/2k.jpg"
+    "2k": "assets/pano/patio_urbano/2k.jpg",
+    "4k": "assets/pano/patio_urbano/4k.jpg"
    }
   },
   {
@@ -43,10 +44,11 @@
    "y": 152.76,
    "eye": 1.7,
    "level": "parque",
-   "heading": 55.7,
+   "heading": 318.8,
    "pano": {
     "1k": "assets/pano/aguas_danzantes/1k.jpg",
-    "2k": "assets/pano/aguas_danzantes/2k.jpg"
+    "2k": "assets/pano/aguas_danzantes/2k.jpg",
+    "4k": "assets/pano/aguas_danzantes/4k.jpg"
    }
   },
   {
@@ -60,7 +62,8 @@
    "heading": 178.9,
    "pano": {
     "1k": "assets/pano/bosque_lapachos/1k.jpg",
-    "2k": "assets/pano/bosque_lapachos/2k.jpg"
+    "2k": "assets/pano/bosque_lapachos/2k.jpg",
+    "4k": "assets/pano/bosque_lapachos/4k.jpg"
    }
   },
   {
@@ -74,7 +77,8 @@
    "heading": 142.3,
    "pano": {
     "1k": "assets/pano/paseo_escultorico/1k.jpg",
-    "2k": "assets/pano/paseo_escultorico/2k.jpg"
+    "2k": "assets/pano/paseo_escultorico/2k.jpg",
+    "4k": "assets/pano/paseo_escultorico/4k.jpg"
    }
   },
   {
@@ -88,7 +92,8 @@
    "heading": 55.0,
    "pano": {
     "1k": "assets/pano/anfiteatro_inundable/1k.jpg",
-    "2k": "assets/pano/anfiteatro_inundable/2k.jpg"
+    "2k": "assets/pano/anfiteatro_inundable/2k.jpg",
+    "4k": "assets/pano/anfiteatro_inundable/4k.jpg"
    }
   },
   {
@@ -102,21 +107,23 @@
    "heading": 243.4,
    "pano": {
     "1k": "assets/pano/estar_norte/1k.jpg",
-    "2k": "assets/pano/estar_norte/2k.jpg"
+    "2k": "assets/pano/estar_norte/2k.jpg",
+    "4k": "assets/pano/estar_norte/4k.jpg"
    }
   },
   {
    "id": "pabellon",
    "name": "Pabellón y Servicios",
-   "desc": "Pabellón y servicios bajo las láminas de la cinta, sobre la laguna.",
+   "desc": "Pabellón y servicios: losas gruesas de hormigón en voladizo sobre volúmenes de piedra terracota (render 1).",
    "x": 55.95,
    "y": 22.0,
    "eye": 1.75,
    "level": "parque",
-   "heading": 270.0,
+   "heading": 3.1,
    "pano": {
     "1k": "assets/pano/pabellon/1k.jpg",
-    "2k": "assets/pano/pabellon/2k.jpg"
+    "2k": "assets/pano/pabellon/2k.jpg",
+    "4k": "assets/pano/pabellon/4k.jpg"
    }
   },
   {
@@ -130,7 +137,8 @@
    "heading": 0.1,
    "pano": {
     "1k": "assets/pano/murales/1k.jpg",
-    "2k": "assets/pano/murales/2k.jpg"
+    "2k": "assets/pano/murales/2k.jpg",
+    "4k": "assets/pano/murales/4k.jpg"
    }
   },
   {
@@ -144,7 +152,8 @@
    "heading": 274.0,
    "pano": {
     "1k": "assets/pano/muelles/1k.jpg",
-    "2k": "assets/pano/muelles/2k.jpg"
+    "2k": "assets/pano/muelles/2k.jpg",
+    "4k": "assets/pano/muelles/4k.jpg"
    }
   },
   {
@@ -158,7 +167,8 @@
    "heading": 224.5,
    "pano": {
     "1k": "assets/pano/circuito_panoramico/1k.jpg",
-    "2k": "assets/pano/circuito_panoramico/2k.jpg"
+    "2k": "assets/pano/circuito_panoramico/2k.jpg",
+    "4k": "assets/pano/circuito_panoramico/4k.jpg"
    }
   },
   {
@@ -172,7 +182,8 @@
    "heading": 41.0,
    "pano": {
     "1k": "assets/pano/mirador_camalotal/1k.jpg",
-    "2k": "assets/pano/mirador_camalotal/2k.jpg"
+    "2k": "assets/pano/mirador_camalotal/2k.jpg",
+    "4k": "assets/pano/mirador_camalotal/4k.jpg"
    }
   },
   {
@@ -186,7 +197,8 @@
    "heading": 346.8,
    "pano": {
     "1k": "assets/pano/mirador_escultorico/1k.jpg",
-    "2k": "assets/pano/mirador_escultorico/2k.jpg"
+    "2k": "assets/pano/mirador_escultorico/2k.jpg",
+    "4k": "assets/pano/mirador_escultorico/4k.jpg"
    }
   },
   {
@@ -200,21 +212,23 @@
    "heading": 6.7,
    "pano": {
     "1k": "assets/pano/esculturas_fabriciano/1k.jpg",
-    "2k": "assets/pano/esculturas_fabriciano/2k.jpg"
+    "2k": "assets/pano/esculturas_fabriciano/2k.jpg",
+    "4k": "assets/pano/esculturas_fabriciano/4k.jpg"
    }
   },
   {
    "id": "san_expedito",
    "name": "San Expedito",
-   "desc": "Gruta de San Expedito bajo una vela de la cinta (Dimensión simbólica y ecuménica).",
-   "x": -11.94,
-   "y": -225.99,
-   "eye": 1.75,
+   "desc": "Gruta de San Expedito bajo una vela triangular de hormigón que nace del suelo y se eleva hacia el agua (renders 3 y 5).",
+   "x": -8.02,
+   "y": -250.98,
+   "eye": 1.7,
    "level": "parque",
-   "heading": 146.6,
+   "heading": 355.6,
    "pano": {
     "1k": "assets/pano/san_expedito/1k.jpg",
-    "2k": "assets/pano/san_expedito/2k.jpg"
+    "2k": "assets/pano/san_expedito/2k.jpg",
+    "4k": "assets/pano/san_expedito/4k.jpg"
    }
   },
   {
@@ -228,21 +242,23 @@
    "heading": 96.4,
    "pano": {
     "1k": "assets/pano/laguna_reflejos/1k.jpg",
-    "2k": "assets/pano/laguna_reflejos/2k.jpg"
+    "2k": "assets/pano/laguna_reflejos/2k.jpg",
+    "4k": "assets/pano/laguna_reflejos/4k.jpg"
    }
   },
   {
    "id": "area_ecumenica",
    "name": "Área Ecuménica",
-   "desc": "Espacio de recogimiento: la cinta se pliega como cubierta sobre el agua (Corte A-A).",
-   "x": -25.93,
-   "y": -288.07,
+   "desc": "Espacio de recogimiento: cáscara de hormigón que se levanta sobre las gradas hacia el agua (render 2 y Corte A-A).",
+   "x": -21.06,
+   "y": -281.47,
    "eye": 1.75,
    "level": "parque",
-   "heading": 307.4,
+   "heading": 161.9,
    "pano": {
     "1k": "assets/pano/area_ecumenica/1k.jpg",
-    "2k": "assets/pano/area_ecumenica/2k.jpg"
+    "2k": "assets/pano/area_ecumenica/2k.jpg",
+    "4k": "assets/pano/area_ecumenica/4k.jpg"
    }
   },
   {
@@ -256,7 +272,8 @@
    "heading": 92.7,
    "pano": {
     "1k": "assets/pano/paseo_artesanos/1k.jpg",
-    "2k": "assets/pano/paseo_artesanos/2k.jpg"
+    "2k": "assets/pano/paseo_artesanos/2k.jpg",
+    "4k": "assets/pano/paseo_artesanos/4k.jpg"
    }
   },
   {
@@ -270,7 +287,8 @@
    "heading": 270.1,
    "pano": {
     "1k": "assets/pano/area_picnics/1k.jpg",
-    "2k": "assets/pano/area_picnics/2k.jpg"
+    "2k": "assets/pano/area_picnics/2k.jpg",
+    "4k": "assets/pano/area_picnics/4k.jpg"
    }
   },
   {
@@ -284,7 +302,8 @@
    "heading": 92.2,
    "pano": {
     "1k": "assets/pano/anfiteatro_todaro/1k.jpg",
-    "2k": "assets/pano/anfiteatro_todaro/2k.jpg"
+    "2k": "assets/pano/anfiteatro_todaro/2k.jpg",
+    "4k": "assets/pano/anfiteatro_todaro/4k.jpg"
    }
   },
   {
@@ -298,7 +317,8 @@
    "heading": 262.5,
    "pano": {
     "1k": "assets/pano/area_limnologica/1k.jpg",
-    "2k": "assets/pano/area_limnologica/2k.jpg"
+    "2k": "assets/pano/area_limnologica/2k.jpg",
+    "4k": "assets/pano/area_limnologica/4k.jpg"
    }
   },
   {
@@ -312,7 +332,8 @@
    "heading": 283.0,
    "pano": {
     "1k": "assets/pano/aula_abierta/1k.jpg",
-    "2k": "assets/pano/aula_abierta/2k.jpg"
+    "2k": "assets/pano/aula_abierta/2k.jpg",
+    "4k": "assets/pano/aula_abierta/4k.jpg"
    }
   }
  ],

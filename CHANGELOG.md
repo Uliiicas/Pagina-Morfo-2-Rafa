@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2 — Cubiertas fieles a los renders y panoramas 4K
+
+**Cubiertas corregidas contra los renders del PDF** (pedido de Ulises sobre la v0.1)
+- **San Expedito**: ya no es una celosía baja. Es una vela triangular de hormigón claro que toca el suelo en su punta sur y sube hasta ~8 m hacia el agua (renders 3 y 5).
+- **Área Ecuménica**: cáscara de hormigón que nace en el vértice este y se levanta hasta ~7,5 m sobre las gradas, abierta al agua (renders 2 y 5).
+- **Velas del norte**: el contorno del DWG estaba abierto y se modelaba como tiras sueltas. Ahora es una sola forma de "cuerno" perforada, apoyada en la punta sobre el agua, con dos brazos que suben a ~14 m (renders 1, 3 y 5). Perforaciones más chicas y nervios más gruesos.
+- **Pabellón**: losas de hormigón de 60 cm en voladizo y volumen cerrado de piedra terracota debajo (render 1).
+- **Aula Abierta**: bóveda más alta (~6 m) (render 5).
+- **Mirador Escultórico**: rampa y barandas de hormigón claro en lugar de terracota (render 4).
+- Hormigón en tono arena cálido, como en los renders.
+
+**Escena**
+- Se corrigió el agua negra: el fondo de la laguna mayor no se generaba (falla de triangulación de polígonos con islas). Ahora hay triangulación de respaldo y un lecho continuo bajo todo el espejo de agua.
+- Arbustos ubicados en los bordes de agua y de la cinta, demarcación vial, bancos del DWG, lapachos más luminosos, césped con variación, nubes más marcadas.
+- Puntos San Expedito y Área Ecuménica reubicados para ver las velas desde afuera; orientación inicial de Pabellón, Aguas Danzantes y San Expedito hacia las cubiertas.
+
+**Imagen**
+- Panoramas en 4096×2048 (además de 2K y vista previa 1K). La página elige la resolución según el dispositivo.
+
 ## v0.1 — Primer recorrido navegable (borrador)
 
 **Qué incluye**
