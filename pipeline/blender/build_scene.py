@@ -118,7 +118,8 @@ L(_g, _r.outputs['Color'], _m.inputs[6]); L(_g, _n.outputs['Color'], _m.inputs[7
 L(_g, _m.outputs[2], _g.nodes['Principled BSDF'].inputs['Base Color'])
 M['paving'] = proc_mat('solado_calcareo', (0.62, 0.52, 0.42), (0.70, 0.60, 0.50), scale=0.6, tiles=(0.4, 0.4, 0.008), tile_mortar=(0.45, 0.40, 0.35))
 M['plaza'] = proc_mat('solado_plaza', (0.66, 0.53, 0.44), (0.74, 0.62, 0.52), scale=0.6, tiles=(0.8, 0.8, 0.01), tile_mortar=(0.5, 0.45, 0.4))
-M['ribbon'] = proc_mat('cinta_hormigon_pigmentado', (0.36, 0.16, 0.10), (0.46, 0.22, 0.14), scale=0.5, rough=(0.55, 0.8), bump=0.12, tiles=(3.0, 1.2, 0.006), tile_mortar=(0.28, 0.13, 0.08))
+M['ribbon'] = proc_mat('cinta_hormigon_pigmentado', (0.48, 0.35, 0.26), (0.57, 0.43, 0.33), scale=0.5, rough=(0.55, 0.8), bump=0.12, tiles=(3.0, 1.2, 0.006), tile_mortar=(0.45, 0.32, 0.24))
+M['metal'] = mat('metal_oscuro', (0.10, 0.10, 0.10), 0.45, 1.0)
 M['ribbon_side'] = proc_mat('cinta_borde', (0.40, 0.19, 0.12), (0.48, 0.24, 0.15), scale=1.0)
 M['concrete'] = proc_mat('hormigon_visto', (0.74, 0.68, 0.60), (0.83, 0.78, 0.70), scale=0.7, rough=(0.6, 0.85), bump=0.08)
 M['stone'] = proc_mat('piedra_terracota', (0.50, 0.26, 0.17), (0.66, 0.38, 0.26), scale=1.4, rough=(0.65, 0.9), bump=0.2)
@@ -641,6 +642,46 @@ arc_steps(-38.0, 42.0, 9.0, math.radians(185), math.radians(300), 4, 1.6, 0.10, 
 # Floating stage "El Camalote": crescent platform (plan) slightly above water
 flat_roof('escenario_flotante', [[-48.3, 47.5], [-44, 49.6], [-38, 48.5], [-32.5, 45], [-29.5, 41.5], [-31.5, 39.0], [-36.0, 40.6], [-41.5, 42.0], [-46.5, 43.2]], Z_WATER + 0.55, 0.5, M['ribbon'])
 
+# v0.3 (renders 2 y 4): arco-pasarela de hormigon sobre el anfiteatro inundable. No hay contorno en el DWG:
+# la ubicacion y la directriz son interpretacion (cuerda de la laguna que pasa sobre el escenario flotante).
+def arco_pasarela(c=(-38.9, 44.5), ang=125.0, w=3.2, rise=7.0, th=0.45, n=60):
+    from shapely.geometry import Polygon as _SP, Point as _Pt
+    from shapely.ops import unary_union as _uu
+    Wt = _uu([_SP(p['o'], p.get('h', [])).buffer(0) for p in G['water']])
+    d = Vector((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0))
+    def shore(sg):
+        for k in range(0, 200):
+            q = (c[0] + sg * 0.5 * k * d.x, c[1] + sg * 0.5 * k * d.y)
+            if not Wt.contains(_Pt(q)): return 0.5 * k + 2.0
+        return 30.0
+    a = Vector((c[0], c[1], 0)) - d * shore(-1); b = Vector((c[0], c[1], 0)) + d * shore(1)
+    span = (b - a).length; side = Vector((-d.y, d.x, 0)) * (w / 2)
+    bm = bmesh.new(); rows = []
+    for k in range(n + 1):
+        t = k / n; p = a + (b - a) * t
+        z = Z_RIBBON + rise * math.sin(math.pi * t)
+        rows.append([bm.verts.new((p.x - side.x, p.y - side.y, z)), bm.verts.new((p.x + side.x, p.y + side.y, z))])
+    for k in range(n):
+        bm.faces.new((rows[k][0], rows[k + 1][0], rows[k + 1][1], rows[k][1]))
+    ob = new_obj('arco_pasarela', bm, [M['concrete']], C_ARCH)
+    sol = ob.modifiers.new('espesor', 'SOLIDIFY'); sol.thickness = th; sol.offset = -1
+    for p_ in ob.data.polygons: p_.use_smooth = True
+    # barandas metalicas finas a ambos lados
+    bmr = bmesh.new()
+    for sg in (-1, 1):
+        for k in range(n):
+            t0, t1 = k / n, (k + 1) / n
+            p0 = a + (b - a) * t0 + side * sg * 0.95; p1 = a + (b - a) * t1 + side * sg * 0.95
+            z0 = Z_RIBBON + rise * math.sin(math.pi * t0); z1 = Z_RIBBON + rise * math.sin(math.pi * t1)
+            v = [bmr.verts.new((p0.x, p0.y, z0 + 1.0)), bmr.verts.new((p1.x, p1.y, z1 + 1.0)),
+                 bmr.verts.new((p1.x, p1.y, z1 + 1.06)), bmr.verts.new((p0.x, p0.y, z0 + 1.06))]
+            bmr.faces.new(v)
+            if k % 3 == 0:
+                bmesh.ops.create_cone(bmr, cap_ends=True, segments=6, radius1=0.025, radius2=0.025, depth=1.0,
+                                      matrix=Matrix.Translation((p0.x, p0.y, z0 + 0.5)))
+    new_obj('baranda_arco', bmr, [M['metal'] if 'metal' in M else M['concrete']], C_ARCH)
+    print('ARCO', [round(a.x, 1), round(a.y, 1)], [round(b.x, 1), round(b.y, 1)], 'span', round(span, 1))
+arco_pasarela()
 # ---------------------------------------------------------------- sculptures (DWG pedestal circles)
 SCULPT = [(0.0, -140.9), (-46.3, -141.9), (-28.3, -128.1), (-5.1, -116.3),  # Esculturas Fabriciano
           (-42.8, 67.3), (-38.5, 84.6), (-30.1, 99.4), (-17.9, 115.5), (-1.6, 132.2), (17.1, 145.7), (34.2, 154.7)]  # Paseo escultorico
@@ -858,7 +899,7 @@ if w.node_tree is None: w.use_nodes = True
 nt = w.node_tree
 bg = nt.nodes['Background']
 sky = N(nt, 'ShaderNodeTexSky'); sky.sky_type = 'MULTIPLE_SCATTERING'
-SUN_EL = math.radians(32); SUN_AZ = math.radians(300)  # afternoon, sun to the north-west (southern hemisphere) - interpretive
+SUN_EL = math.radians(26); SUN_AZ = math.radians(300)  # afternoon, sun to the north-west (southern hemisphere) - interpretive
 sky.sun_elevation = SUN_EL; sky.sun_rotation = SUN_AZ
 try:
     sky.sun_disc = False
@@ -889,10 +930,10 @@ L(nt, ccol.outputs[2], cbright.inputs[6]); cbright.inputs[7].default_value = (1.
 mixc = N(nt, 'ShaderNodeMix', data_type='RGBA')
 L(nt, cm2.outputs[0], mixc.inputs['Factor']); L(nt, sky.outputs['Color'], mixc.inputs[6]); L(nt, cbright.outputs[2], mixc.inputs[7])
 L(nt, mixc.outputs[2], bg.inputs['Color'])
-bg.inputs['Strength'].default_value = 0.32
+bg.inputs['Strength'].default_value = 0.24
 
-sun = bpy.data.lights.new('sol', 'SUN'); sun.energy = 3.2; sun.angle = math.radians(0.6)
-sun.color = (1.0, 0.93, 0.82)
+sun = bpy.data.lights.new('sol', 'SUN'); sun.energy = 4.6; sun.angle = math.radians(0.6)
+sun.color = (1.0, 0.84, 0.66)
 so = bpy.data.objects.new('sol', sun); sc.collection.objects.link(so)
 # sun direction: azimuth measured from north (+Y) clockwise towards east (+X)
 dx = math.sin(SUN_AZ) * math.cos(SUN_EL); dy = math.cos(SUN_AZ) * math.cos(SUN_EL); dz = math.sin(SUN_EL)
@@ -908,7 +949,7 @@ sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 24; sc.cycles.tra
 sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
 sc.cycles.blur_glossy = 1.0
 sc.view_settings.view_transform = 'AgX'
-sc.view_settings.exposure = -0.3
+sc.view_settings.exposure = -0.5
 try: sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 90
