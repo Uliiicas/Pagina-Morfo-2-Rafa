@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4 — Vegetación y personas
+
+- **Lapachos** más parecidos a los del render: tronco con ramas visibles, copa armada en varios macizos irregulares (antes era una sola esfera compacta) y un rosa más vivo y menos violeta. Los árboles verdes usan la misma estructura.
+- **Personas a escala**: unas 220 figuras simples, solas o en grupos de 2 o 3, sobre la cinta, los solados y las plazas, como en los renders. Nunca a menos de 4 m de un punto de observación ni debajo de las cubiertas. *Interpretación:* en los archivos no hay ubicación de personas; están para dar escala.
+- 21 panoramas nuevos en 4K.
+
 ## v0.2 — Cubiertas fieles a los renders y panoramas 4K
 
 **Cubiertas corregidas contra los renders del PDF** (pedido de Ulises sobre la v0.1)
