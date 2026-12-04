@@ -23,7 +23,7 @@ def leaf_cluster(fn, base_cols, n=900, size=1024, lw=(18,40), elong=2.6, blob=Tr
     im.save(fn)
 leaf_cluster('/tmp/w/gen/tex/foliage_green.png',[(85,125,50),(105,145,60),(70,110,42),(125,160,70),(95,130,52)],n=2600,lw=(24,48))
 leaf_cluster('/tmp/w/gen/tex/foliage_dark.png',[(55,90,36),(72,110,45),(48,80,32),(90,125,52)],n=2600,lw=(24,48))
-leaf_cluster('/tmp/w/gen/tex/foliage_pink.png',[(250,150,200),(255,175,215),(240,125,185),(255,195,225),(245,140,195),(120,140,70)],n=4200,lw=(12,26),elong=1.3)
+leaf_cluster('/tmp/w/gen/tex/foliage_pink.png',[(255,150,185),(255,178,203),(248,128,168),(255,205,220),(252,140,178),(120,140,70)],n=4200,lw=(12,26),elong=1.3)
 leaf_cluster('/tmp/w/gen/tex/shrub_tropical.png',[(50,100,40),(70,125,45),(40,85,35),(95,140,55)],n=120,lw=(140,260),elong=3.2)
 # flowers for shrubs (heliconia red/orange)
 leaf_cluster('/tmp/w/gen/tex/shrub_flower.png',[(50,100,40),(70,125,45),(40,85,35),(220,70,40),(240,120,40)],n=500,lw=(30,70),elong=2.2)
