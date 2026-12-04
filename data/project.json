@@ -1,0 +1,339 @@
+{
+ "version": "0.1",
+ "title": "Parque Urbano Apyra'y",
+ "viewer": {
+  "fov": 75
+ },
+ "levels": [
+  {
+   "id": "parque",
+   "name": "Nivel del parque (±0,00)"
+  }
+ ],
+ "plan": {
+  "image": "assets/plan/planimetria.webp",
+  "width": 1639,
+  "height": 3716,
+  "transform": {
+   "scale": 3.8178,
+   "ox": 720.0,
+   "oy": 1344.0
+  }
+ },
+ "points": [
+  {
+   "id": "patio_urbano",
+   "name": "Patio Urbano",
+   "desc": "Remate norte del sistema: la cinta se ramifica alrededor de un espejo de agua urbano.",
+   "x": 57.99,
+   "y": 261.98,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 246.8,
+   "pano": {
+    "1k": "assets/pano/patio_urbano/1k.jpg",
+    "2k": "assets/pano/patio_urbano/2k.jpg"
+   }
+  },
+  {
+   "id": "aguas_danzantes",
+   "name": "Aguas Danzantes",
+   "desc": "Chorros de agua sobre la laguna, en el acceso noreste.",
+   "x": 92.09,
+   "y": 152.76,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 55.7,
+   "pano": {
+    "1k": "assets/pano/aguas_danzantes/1k.jpg",
+    "2k": "assets/pano/aguas_danzantes/2k.jpg"
+   }
+  },
+  {
+   "id": "bosque_lapachos",
+   "name": "Bosque de Lapachos",
+   "desc": "Bosque de lapachos rosados al norte de la Laguna del Cincel y la Escena.",
+   "x": -2.04,
+   "y": 168.0,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 178.9,
+   "pano": {
+    "1k": "assets/pano/bosque_lapachos/1k.jpg",
+    "2k": "assets/pano/bosque_lapachos/2k.jpg"
+   }
+  },
+  {
+   "id": "paseo_escultorico",
+   "name": "Paseo Escultórico",
+   "desc": "Esculturas sobre pedestales en el borde de agua, a lo largo de la cinta.",
+   "x": -40.08,
+   "y": 112.05,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 142.3,
+   "pano": {
+    "1k": "assets/pano/paseo_escultorico/1k.jpg",
+    "2k": "assets/pano/paseo_escultorico/2k.jpg"
+   }
+  },
+  {
+   "id": "anfiteatro_inundable",
+   "name": "Anfiteatro Inundable y Escenario Flotante «El Camalote»",
+   "desc": "Gradas que descienden al agua (+0,10 / ±0,00 / −0,30 / −0,60) frente al Escenario Flotante «El Camalote».",
+   "x": -57.99,
+   "y": 30.02,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 55.0,
+   "pano": {
+    "1k": "assets/pano/anfiteatro_inundable/1k.jpg",
+    "2k": "assets/pano/anfiteatro_inundable/2k.jpg"
+   }
+  },
+  {
+   "id": "estar_norte",
+   "name": "Estar",
+   "desc": "Plaza de estar entre el pabellón y el bosque de lapachos.",
+   "x": 83.92,
+   "y": 71.98,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 243.4,
+   "pano": {
+    "1k": "assets/pano/estar_norte/1k.jpg",
+    "2k": "assets/pano/estar_norte/2k.jpg"
+   }
+  },
+  {
+   "id": "pabellon",
+   "name": "Pabellón y Servicios",
+   "desc": "Pabellón y servicios bajo las láminas de la cinta, sobre la laguna.",
+   "x": 55.95,
+   "y": 22.0,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 270.0,
+   "pano": {
+    "1k": "assets/pano/pabellon/1k.jpg",
+    "2k": "assets/pano/pabellon/2k.jpg"
+   }
+  },
+  {
+   "id": "murales",
+   "name": "Murales Colectivos",
+   "desc": "Muro de murales colectivos sobre la calle, bajo una cubierta lineal.",
+   "x": 91.94,
+   "y": 40.08,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 0.1,
+   "pano": {
+    "1k": "assets/pano/murales/1k.jpg",
+    "2k": "assets/pano/murales/2k.jpg"
+   }
+  },
+  {
+   "id": "muelles",
+   "name": "Muelles",
+   "desc": "Muelles sobre la Laguna del Cincel y la Escena.",
+   "x": 60.51,
+   "y": -24.2,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 274.0,
+   "pano": {
+    "1k": "assets/pano/muelles/1k.jpg",
+    "2k": "assets/pano/muelles/2k.jpg"
+   }
+  },
+  {
+   "id": "circuito_panoramico",
+   "name": "Circuito Panorámico",
+   "desc": "La cinta cruza la laguna como pasarela a +0,50.",
+   "x": 1.89,
+   "y": -102.62,
+   "eye": 2.15,
+   "level": "parque",
+   "heading": 224.5,
+   "pano": {
+    "1k": "assets/pano/circuito_panoramico/1k.jpg",
+    "2k": "assets/pano/circuito_panoramico/2k.jpg"
+   }
+  },
+  {
+   "id": "mirador_camalotal",
+   "name": "Mirador del Camalotal",
+   "desc": "Muelle-mirador hacia el interior de la laguna (+0,20).",
+   "x": -46.05,
+   "y": -113.0,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 41.0,
+   "pano": {
+    "1k": "assets/pano/mirador_camalotal/1k.jpg",
+    "2k": "assets/pano/mirador_camalotal/2k.jpg"
+   }
+  },
+  {
+   "id": "mirador_escultorico",
+   "name": "Mirador Escultórico (+3,00)",
+   "desc": "Rampa elevada que remata en el mirador a +3,00 sobre el agua.",
+   "x": 29.07,
+   "y": -124.0,
+   "eye": 4.65,
+   "level": "parque",
+   "heading": 346.8,
+   "pano": {
+    "1k": "assets/pano/mirador_escultorico/1k.jpg",
+    "2k": "assets/pano/mirador_escultorico/2k.jpg"
+   }
+  },
+  {
+   "id": "esculturas_fabriciano",
+   "name": "Esculturas Fabriciano",
+   "desc": "Esculturas en el agua, al sur de la laguna mayor.",
+   "x": -33.0,
+   "y": -170.36,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 6.7,
+   "pano": {
+    "1k": "assets/pano/esculturas_fabriciano/1k.jpg",
+    "2k": "assets/pano/esculturas_fabriciano/2k.jpg"
+   }
+  },
+  {
+   "id": "san_expedito",
+   "name": "San Expedito",
+   "desc": "Gruta de San Expedito bajo una vela de la cinta (Dimensión simbólica y ecuménica).",
+   "x": -11.94,
+   "y": -225.99,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 146.6,
+   "pano": {
+    "1k": "assets/pano/san_expedito/1k.jpg",
+    "2k": "assets/pano/san_expedito/2k.jpg"
+   }
+  },
+  {
+   "id": "laguna_reflejos",
+   "name": "Laguna de los Reflejos",
+   "desc": "Borde oeste de la Laguna de los Reflejos.",
+   "x": -117.08,
+   "y": -243.6,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 96.4,
+   "pano": {
+    "1k": "assets/pano/laguna_reflejos/1k.jpg",
+    "2k": "assets/pano/laguna_reflejos/2k.jpg"
+   }
+  },
+  {
+   "id": "area_ecumenica",
+   "name": "Área Ecuménica",
+   "desc": "Espacio de recogimiento: la cinta se pliega como cubierta sobre el agua (Corte A-A).",
+   "x": -25.93,
+   "y": -288.07,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 307.4,
+   "pano": {
+    "1k": "assets/pano/area_ecumenica/1k.jpg",
+    "2k": "assets/pano/area_ecumenica/2k.jpg"
+   }
+  },
+  {
+   "id": "paseo_artesanos",
+   "name": "Paseo de Artesanos y Food Trucks",
+   "desc": "Paseo de artesanos, patio de comidas y food trucks.",
+   "x": -112.05,
+   "y": -349.99,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 92.7,
+   "pano": {
+    "1k": "assets/pano/paseo_artesanos/1k.jpg",
+    "2k": "assets/pano/paseo_artesanos/2k.jpg"
+   }
+  },
+  {
+   "id": "area_picnics",
+   "name": "Área Picnics · Laguna del Encuentro",
+   "desc": "Área de picnics junto a la Laguna del Encuentro.",
+   "x": -35.05,
+   "y": -352.04,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 270.1,
+   "pano": {
+    "1k": "assets/pano/area_picnics/1k.jpg",
+    "2k": "assets/pano/area_picnics/2k.jpg"
+   }
+  },
+  {
+   "id": "anfiteatro_todaro",
+   "name": "Anfiteatro Todaro",
+   "desc": "Anfiteatro Todaro, del otro lado de la avenida.",
+   "x": -204.93,
+   "y": -397.93,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 92.2,
+   "pano": {
+    "1k": "assets/pano/anfiteatro_todaro/1k.jpg",
+    "2k": "assets/pano/anfiteatro_todaro/2k.jpg"
+   }
+  },
+  {
+   "id": "area_limnologica",
+   "name": "Área Limnológica",
+   "desc": "Aula ambiental: senderos de observación sobre la Laguna de la Biodiversidad.",
+   "x": -66.79,
+   "y": -449.94,
+   "eye": 1.7,
+   "level": "parque",
+   "heading": 262.5,
+   "pano": {
+    "1k": "assets/pano/area_limnologica/1k.jpg",
+    "2k": "assets/pano/area_limnologica/2k.jpg"
+   }
+  },
+  {
+   "id": "aula_abierta",
+   "name": "Aula Abierta",
+   "desc": "Aula abierta bajo la cubierta curva, remate sur del parque.",
+   "x": -112.05,
+   "y": -517.99,
+   "eye": 1.75,
+   "level": "parque",
+   "heading": 283.0,
+   "pano": {
+    "1k": "assets/pano/aula_abierta/1k.jpg",
+    "2k": "assets/pano/aula_abierta/2k.jpg"
+   }
+  }
+ ],
+ "about": {
+  "fromFiles": [
+   "Geometría en planta de la cinta, lagunas, curvas de profundidad, manzanas y mobiliario: final.dwg (en metros).",
+   "Niveles: +0,10 cinta, +0,05 solados, +0,50 pasarela, +3,00 mirador, −0,30/−0,60 anfiteatro, −1,60 fondo de laguna (DWG).",
+   "Cubiertas y elementos elevados: capa 0_PROYECCION del DWG y sombras de la planimetría.",
+   "Alturas de las cubiertas de San Expedito (~4,5 m) y Área Ecuménica (~6 m): Corte A-A esc. 1:250 del panel.",
+   "Nombres de los espacios, lapachos y arbolado: planimetría del PSD.",
+   "Esculturas: pedestales (círculos) del DWG.",
+   "Colores y materiales de referencia: renders del PDF."
+  ],
+  "interpreted": [
+   "Nivel del agua (−0,45) y escalones intermedios del fondo (−0,80 / −1,20).",
+   "Forma 3D exacta de las cubiertas curvas (se deducen de planta + corte).",
+   "Especie de los árboles verdes (palmera o latifoliada) y arbustos.",
+   "Alturas de los edificios del entorno y ubicación de las torres de ladrillo.",
+   "Forma de las esculturas (en los archivos solo figura su ubicación).",
+   "Orientación norte: se asume norte arriba en la lámina; sol de la tarde desde el noroeste."
+  ],
+  "credits": "Proyecto: Parque Urbano Apyra'y · TP 8 · Morfología II · G10 · Estudiante: Castañeda, Santino · Docente: Arq. Palavecino, Daniel. Visualización: reconstrucción 3D y panoramas renderizados con Blender (Cycles) a partir de los archivos del proyecto."
+ }
+}

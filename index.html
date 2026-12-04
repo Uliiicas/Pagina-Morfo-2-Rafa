@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parque Urbano Apyra'y · Recorrido 360°</title>
+<meta name="description" content="Recorrido inmersivo 360° del Parque Urbano Apyra'y (Morfología II, G10): planimetría interactiva y panoramas generados desde la reconstrucción 3D del proyecto.">
+<meta name="theme-color" content="#14110f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div class="app">
+  <div class="viewer" aria-label="Visor panorámico 360°. Arrastrá para mirar alrededor."></div>
+
+  <!-- top bar -->
+  <header class="topbar ui">
+    <div class="brand">
+      <div class="brand-title">Parque Urbano <em>Apyra'y</em></div>
+      <div class="brand-sub">Recorrido 360° · Morfología II · G10</div>
+    </div>
+    <div class="place">
+      <button class="icon-btn" data-act="prev" title="Punto anterior (P)" aria-label="Punto anterior">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="place-text">
+        <div class="place-index">–</div>
+        <div class="place-name">Cargando…</div>
+      </div>
+      <button class="icon-btn" data-act="next" title="Punto siguiente (N)" aria-label="Punto siguiente">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" data-act="info" title="Sobre el proyecto" aria-label="Sobre el proyecto">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+      <button class="icon-btn" data-act="hide-ui" title="Ocultar interfaz (H)" aria-label="Ocultar interfaz">
+        <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg></button>
+      <button class="icon-btn" data-act="fullscreen" title="Pantalla completa" aria-label="Pantalla completa">
+        <svg viewBox="0 0 24 24" class="fs-on"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg viewBox="0 0 24 24" class="fs-off"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    </div>
+  </header>
+  <p class="place-desc ui"></p>
+
+  <!-- plan -->
+  <section class="plan ui" aria-label="Planimetría interactiva">
+    <div class="plan-head">
+      <span class="plan-title">Planimetría <small>esc. 1:1000 · N ↑</small></span>
+      <div class="plan-tools">
+        <button class="icon-btn sm" data-act="plan-zoom-out" title="Alejar plano" aria-label="Alejar plano"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <button class="icon-btn sm" data-act="plan-zoom-in" title="Acercar plano" aria-label="Acercar plano"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+        <button class="icon-btn sm" data-act="plan-fit" title="Ver todo el parque" aria-label="Ver todo el parque"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2"/></svg></button>
+        <button class="icon-btn sm" data-act="plan-expand" title="Expandir / contraer plano" aria-label="Expandir plano"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+        <button class="icon-btn sm" data-act="plan-min" title="Minimizar plano" aria-label="Minimizar plano"><svg viewBox="0 0 24 24"><path d="M5 19h14"/></svg></button>
+      </div>
+    </div>
+    <div class="plan-viewport"><div class="plan-tip"></div></div>
+  </section>
+  <button class="plan-open ui" data-act="plan-open" title="Mostrar plano" aria-label="Mostrar plano">
+    <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Plano</span></button>
+
+  <!-- view controls -->
+  <div class="controls ui">
+    <button class="compass" data-act="north" title="Mirar al norte" aria-label="Brújula: mirar al norte">
+      <div class="compass-dial">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" class="ring"/>
+          <path d="M32 7l6 25h-12z" class="needle-n"/><path d="M32 57l-6-25h12z" class="needle-s"/>
+          <text x="32" y="6.5" class="cardinal">N</text></svg>
+      </div>
+      <span class="compass-label">N</span>
+    </button>
+    <button class="icon-btn" data-act="zoom-in" title="Acercar (+ / rueda)" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <button class="icon-btn" data-act="zoom-out" title="Alejar (− / rueda)" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="icon-btn" data-act="reset" title="Restablecer orientación (R)" aria-label="Restablecer orientación"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+  </div>
+  <button class="show-ui" data-act="show-ui" title="Mostrar interfaz (H)" aria-label="Mostrar interfaz"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+  <div class="hint ui">Arrastrá para mirar · rueda o pellizco para acercar · tocá un punto del plano para moverte</div>
+
+  <dialog class="info">
+    <button class="icon-btn info-close" data-act="info-close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Parque Urbano Apyra'y</h2>
+    <p class="lead">La escultura del humedal y la trama viva. Una cinta arquitectónica continua que emerge del territorio para abrazar, proteger y secuenciar las cuatro lagunas de la Laguna Argüello (Resistencia, Chaco).</p>
+    <div class="info-grid" id="info-body"></div>
+  </dialog>
+
+  <div class="loader">
+    <div class="loader-inner">
+      <div class="loader-title">Parque Urbano <em>Apyra'y</em></div>
+      <div class="loader-sub">Recorrido 360°</div>
+      <div class="loader-bar"><span></span></div>
+      <div class="loader-label">Preparando…</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

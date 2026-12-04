@@ -1,0 +1,60 @@
+# Análisis de los archivos del proyecto
+
+Proyecto: **Parque Urbano Apyra'y** — "La escultura del humedal y la trama viva". TP 8, Morfología II, G10.
+Sitio: sistema de cuatro lagunas de la Laguna Argüello, Resistencia (Chaco).
+
+## 1. Archivos recibidos
+
+| Archivo | Contenido | Cómo se leyó |
+|---|---|---|
+| `final.dwg` (AutoCAD 2018, AC1032) | Planimetría del parque: 1.402 entidades en 14 capas, unidades en metros. Contiene tres copias del dibujo; se usa la primera (x < 1100). | LibreDWG compilado a WebAssembly (`@mlightcad/libredwg-web`), sin modificar el original. |
+| `PANEL FINAL FINAL FINALISIMO DEL TODO.psd` | Lámina 3782×6890 px, CMYK, con planimetría limpia (capa *PANEL RAFA PLANIMETRIA copia*), textos de cada espacio como capas de texto, esquemas, Corte A-A esc. 1:250 y los renders. | `psd-tools` (Python). |
+| `Renders M2 Final.pdf` | 5 renders (4 peatonales + 1 aéreo). | `pdfimages` / `pdftoppm`. |
+
+## 2. Capas del DWG y lo que aportan
+
+| Capa | Interpretación | Uso en el modelo |
+|---|---|---|
+| `A_FORMA` | Bordes de la cinta, solados y formas del proyecto | Geometría en planta (junto con la planimetría) |
+| `A_AGUA` | Bordes y curvas de profundidad de las lagunas | Bordes de agua; los escalones del fondo siguen la distancia al borde medida en estas curvas |
+| `0_PROYECCION` | Proyección de elementos elevados (cubiertas, rampa del mirador) | Contorno de cada cubierta / rampa |
+| `A_MOBILIARIO` | Bancos, pedestales de esculturas (círculos r = 1,0 m), boquillas | Esculturas del Paseo Escultórico y de Fabriciano; chorros de Aguas Danzantes |
+| `A_TEXTO` | Niveles: +0,10 / +0,05 / +0,20 / +0,50 / **+3,00** / −0,30 / −0,60 / **−1,60** | Cotas de cada superficie |
+| `Propuesta MZ`, `Relev. MZ`, `Shape_AMGR` | Manzanas, relevamiento de lotes | Contexto urbano |
+
+## 3. Alineación DWG ↔ lámina
+
+El DWG está girado 90° respecto de la lámina. Se registró por correlación (ECC) entre las líneas del DWG y los bordes de la planimetría:
+escala **6,363 px/m** (lámina a 1:1000), error visual < 1 m. Los textos del panel (otra copia de la planimetría) se ubicaron por SIFT + RANSAC (1.406 coincidencias).
+
+## 4. Lo que se obtuvo directamente de los archivos
+
+- Distribución espacial completa: 4 lagunas + Patio Urbano, cinta, solados, plazas, manzanas y 729 lotes del entorno.
+- Nombres de 30 espacios (capas de texto del PSD).
+- Niveles de piso (DWG). Fondo de laguna −1,60; pasarela +0,50; mirador escultórico +3,00.
+- Alturas de cubiertas en el Corte A-A: vela/arco de ~6 m en el Área Ecuménica, cubierta en "V" de ~4,5 m en San Expedito, edificios de fondo de ~14 m y ~21 m.
+- Arbolado: 95 lapachos rosados y 216 árboles verdes detectados en la planimetría.
+- Materiales de referencia (renders): cinta terracota, hormigón claro, celosías tipo "vela", agua verdosa poco profunda, palmeras, lapachos, torres de ladrillo.
+
+## 5. Decisiones interpretativas (no están en los archivos)
+
+| Tema | Decisión | Motivo |
+|---|---|---|
+| Nivel del agua | −0,45 | Entre las gradas −0,30 y −0,60 del "anfiteatro inundable" |
+| Escalones del fondo | −0,80 / −1,20 / −1,60 a 7 m y 16 m del borde | Medido sobre las curvas de la Laguna de los Reflejos |
+| Forma 3D de las cubiertas | Láminas que "se despegan" del suelo, con altura creciente desde un punto de apoyo | Concepto ("la cinta emerge del territorio") + Corte A-A |
+| Velas perforadas | San Expedito y remate norte como celosías | Renders 1 y 3 |
+| Especies | Verde del plano = palmera (35 %) o latifoliada | Renders |
+| Edificios del entorno | Alturas 3–21 m al azar por lote, torres de ladrillo en 6 posiciones | Renders y corte; no hay datos por lote |
+| Esculturas | Formas abstractas | Solo se conoce su ubicación |
+| Norte | Arriba de la lámina | El símbolo de norte del panel es ambiguo |
+| Sol | Tarde, desde el noroeste | Hemisferio sur; renders con luz cálida |
+
+## 6. Información que falta (para mejorar la fidelidad)
+
+1. Cortes/vistas de las cubiertas del Pabellón, Aula Abierta y remate norte (solo hay planta).
+2. Diseño de las esculturas y del Escenario Flotante "El Camalote".
+3. Nivel de agua de proyecto.
+4. Orientación norte confirmada.
+5. Especies y alturas de la vegetación propuesta.
+6. Materiales exactos de solados y de la cinta.
