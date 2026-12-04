@@ -120,8 +120,9 @@ M['paving'] = proc_mat('solado_calcareo', (0.62, 0.52, 0.42), (0.70, 0.60, 0.50)
 M['plaza'] = proc_mat('solado_plaza', (0.66, 0.53, 0.44), (0.74, 0.62, 0.52), scale=0.6, tiles=(0.8, 0.8, 0.01), tile_mortar=(0.5, 0.45, 0.4))
 M['ribbon'] = proc_mat('cinta_hormigon_pigmentado', (0.36, 0.16, 0.10), (0.46, 0.22, 0.14), scale=0.5, rough=(0.55, 0.8), bump=0.12, tiles=(3.0, 1.2, 0.006), tile_mortar=(0.28, 0.13, 0.08))
 M['ribbon_side'] = proc_mat('cinta_borde', (0.40, 0.19, 0.12), (0.48, 0.24, 0.15), scale=1.0)
-M['concrete'] = proc_mat('hormigon_visto', (0.62, 0.58, 0.53), (0.72, 0.68, 0.63), scale=0.7, rough=(0.6, 0.85), bump=0.08)
-M['basin'] = proc_mat('fondo_laguna', (0.30, 0.32, 0.24), (0.42, 0.42, 0.32), scale=0.3, bump=0.3)
+M['concrete'] = proc_mat('hormigon_visto', (0.74, 0.68, 0.60), (0.83, 0.78, 0.70), scale=0.7, rough=(0.6, 0.85), bump=0.08)
+M['stone'] = proc_mat('piedra_terracota', (0.50, 0.26, 0.17), (0.66, 0.38, 0.26), scale=1.4, rough=(0.65, 0.9), bump=0.2)
+M['basin'] = proc_mat('fondo_laguna', (0.40, 0.42, 0.32), (0.54, 0.54, 0.42), scale=0.3, bump=0.3)
 M['bank'] = proc_mat('borde_laguna', (0.50, 0.47, 0.42), (0.60, 0.57, 0.50), scale=1.0)
 M['brick'] = proc_mat('ladrillo_visto', (0.48, 0.20, 0.12), (0.60, 0.28, 0.17), scale=1.0, tiles=(0.25, 0.065, 0.012), tile_mortar=(0.62, 0.58, 0.52), use_obj=True)
 M['marble'] = mat('escultura_marmol', (0.85, 0.84, 0.80), 0.35)
@@ -178,12 +179,12 @@ M['bld'] = [building_mat('edificio_blanco', (0.86, 0.84, 0.80)), building_mat('e
 M['tower'] = building_mat('torre_ladrillo', (0.55, 0.20, 0.13))
 
 # lattice (perforated shell, timber/terracotta) - voronoi holes in UV space
-ml = mat('celosia_velas', (0.55, 0.30, 0.18), 0.6)
+ml = mat('celosia_velas', (0.50, 0.27, 0.16), 0.55)
 nt = ml.node_tree; b = nt.nodes['Principled BSDF']
 uv = N(nt, 'ShaderNodeUVMap')
-vor = N(nt, 'ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE', i_Scale=1.6)
+vor = N(nt, 'ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE', i_Scale=2.4)
 L(nt, uv.outputs['UV'], vor.inputs['Vector'])
-thr = N(nt, 'ShaderNodeMath', operation='GREATER_THAN'); L(nt, vor.outputs['Distance'], thr.inputs[0]); thr.inputs[1].default_value = 0.09
+thr = N(nt, 'ShaderNodeMath', operation='GREATER_THAN'); L(nt, vor.outputs['Distance'], thr.inputs[0]); thr.inputs[1].default_value = 0.13
 tr = N(nt, 'ShaderNodeBsdfTransparent')
 mix = N(nt, 'ShaderNodeMixShader'); L(nt, thr.outputs[0], mix.inputs[0]); L(nt, b.outputs[0], mix.inputs[1]); L(nt, tr.outputs[0], mix.inputs[2])
 L(nt, mix.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
@@ -230,6 +231,31 @@ def tess(poly):
     loops = [outer] + holes
     tris = geometry.tessellate_polygon(loops)
     flat = [v for lp in loops for v in lp]
+    # v0.2: Blender's tessellator silently drops complex polygons with many holes (left voids in a lagoon).
+    # Check covered area and fall back to shapely's constrained Delaunay when coverage is short.
+    try:
+        import shapely
+        from shapely.geometry import Polygon as _SP
+        sp = _SP(poly['o'], poly.get('h', [])).buffer(0)
+        def _a(t):
+            a, b, c = flat[t[0]], flat[t[1]], flat[t[2]]
+            return abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2
+        cov = sum(_a(t) for t in tris)
+        if sp.area > 1 and cov < 0.97 * sp.area:
+            flat, tris, idx = [], [], {}
+            for g in shapely.constrained_delaunay_triangles(sp).geoms:
+                cs = list(g.exterior.coords)[:3]
+                if (cs[1][0] - cs[0][0]) * (cs[2][1] - cs[0][1]) - (cs[2][0] - cs[0][0]) * (cs[1][1] - cs[0][1]) > 0:
+                    cs = cs[::-1]  # clockwise, so the reversed face in add_slab points up
+                t = []
+                for c in cs:
+                    k = (round(c[0], 4), round(c[1], 4))
+                    if k not in idx: idx[k] = len(flat); flat.append(Vector((c[0], c[1], 0)))
+                    t.append(idx[k])
+                tris.append(tuple(t))
+            print('tess fallback', round(cov), round(sp.area))
+    except Exception as e:
+        print('tess check failed', e)
     return flat, tris, loops
 
 def add_slab(bm, uvl, poly, ztop, zbot, side=True, top_mi=0, side_mi=1, wall_uv=False):
@@ -294,6 +320,8 @@ for p in G['water']:
 new_obj('muros_borde', bmw, [M['bank']], C_GROUND)
 slabs('fondo_escalon_1', G['depth1'], Z_D1, Z_D1 - 0.1, [M['basin']], side=False)
 slabs('fondo_escalon_2', G['depth2'], Z_D2, Z_D2 - 0.1, [M['basin']], side=False)
+# v0.2: lecho continuo de seguridad bajo todo el espejo de agua (evita agua negra donde el corte booleano deja huecos)
+slabs('lecho_continuo', G['water'], Z_D2 - 0.12, Z_D2 - 0.22, [M['basin']], side=False)
 # walls of pits (from shelf down)
 for nm, polys, ztop, zbot in (('talud_1', G['depth1'], Z_SHELF, Z_D1), ('talud_2', G['depth2'], Z_D1, Z_D2)):
     bm = bmesh.new()
@@ -401,10 +429,10 @@ for f in bmT.faces:
 new_obj('torres_ladrillo', bmT, [M['tower']], C_BUILD)
 
 # ---------------------------------------------------------------- architecture: lifted shells of the "cinta"
-def shell(name, outline, contact, hmax, power=1.6, thick=0.22, material=None, contact_line=None, base_z=Z_RIBBON, res=0.6):
+def shell(name, outline, contact, hmax, power=1.6, thick=0.22, material=None, contact_line=None, base_z=Z_RIBBON, res=0.6, holes=None):
     """Thin shell over a planar outline. Height grows from a ground-contact point/line to hmax
     at the farthest point (the 'cinta' peeling up from the ground, as in Corte A-A)."""
-    poly = {'o': outline, 'h': []}
+    poly = {'o': outline, 'h': holes or []}
     flat, tris, loops = tess(poly)
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
     # densify by subdividing triangles
@@ -500,13 +528,31 @@ def try_shell(name, near, **kw):
     return obs
 
 # San Expedito: perforated "vela" over the grotto, low at the east edge, rising to ~4.5 m on the water side (Corte A-A)
-try_shell('vela_san_expedito', (-12, -222), contact=(9, -214), hmax=4.5, power=1.4, material=M['lattice'])
+# v0.2 (renders 3 y 5): vela triangular de hormigon claro que toca el suelo en su punta sur y se eleva hacia el agua
+try_shell('vela_san_expedito', (-12, -222), contact=(-12.7, -244.8), hmax=8.0, power=1.05, thick=0.35)
 # Area Ecumenica: concrete shell rising to ~6 m (Corte A-A)
-try_shell('cubierta_ecumenica', (-20, -292), contact=(-11, -293), hmax=6.0, power=1.5)
+# v0.2 (renders 2 y 5): cascara de hormigon que nace en el vertice este y se levanta sobre las gradas hacia el agua
+try_shell('cubierta_ecumenica', (-20, -292), contact=(4.3, -303.0), hmax=7.5, power=1.25, thick=0.4)
 # North tip (Bosque de Lapachos / Aguas Danzantes access): perforated horn rising to ~8 m (render 1)
-try_shell('vela_norte', (72, 178), contact=(52, 185), hmax=8.0, power=1.8, material=M['lattice'], each=True)
+# v0.2 (renders 1, 3 y 5): velas perforadas gemelas, altas y afiladas hacia la punta sobre el agua
+# El contorno del DWG es abierto: se cierra con un concave hull de sus lineas y se resta el triangulo interior (patio).
+# Apoya en la punta este (sobre el agua) y sus dos brazos suben hasta ~14 m como cuernos (render 1).
+def _vela_norte():
+    import shapely
+    from shapely.geometry import LineString, MultiPoint, Polygon as SP
+    from shapely.ops import unary_union
+    segs = [LineString(s_) for s_ in PROJ[find_cluster(72, 178)] if len(s_) > 1]
+    pts = []
+    for s_ in segs:
+        n = max(2, int(s_.length / 0.5)); pts += [s_.interpolate(i / n, normalized=True) for i in range(n + 1)]
+    hull = shapely.concave_hull(MultiPoint(pts), ratio=0.15)
+    tri = [g for g in getattr(unary_union([s_.buffer(0.35) for s_ in segs]), 'geoms', []) if len(g.interiors)]
+    holes = [[list(c) for c in SP(t.interiors[0]).buffer(0.3).exterior.coords[:-1]] for t in tri]
+    o = [list(c) for c in hull.exterior.coords[:-1]]
+    SHELLS.append(shell('vela_norte', o, contact=(91.6, 173.5), hmax=14.0, power=1.6, thick=0.3, material=M['lattice'], holes=holes))
+_vela_norte()
 # Aula Abierta canopies
-try_shell('cubierta_aula_abierta', (-110, -515), contact=(-146, -528), hmax=4.0, power=1.2, each=True)
+try_shell('cubierta_aula_abierta', (-110, -515), contact=(-146, -528), hmax=6.0, power=1.2, thick=0.35, each=True)
 
 # Pabellon / Servicios: three curved roof blades (flat roofs, render 1) at 3.2 / 3.8 / 4.4 m
 def flat_roof(name, outline, z, thick=0.35, material=None):
@@ -518,7 +564,22 @@ ip = find_cluster(58, 30)
 for k, s in enumerate(PROJ[ip]):
     o = chain([s])
     if len(o) >= 3:
-        flat_roof(f'cubierta_pabellon_{k}', o, 3.4 + 0.5 * (k % 3))
+        zr = 3.6 + 0.4 * (k % 3)
+        flat_roof(f'cubierta_pabellon_{k}', o, zr, 0.6)
+        # v0.2 (render 1): volumenes cerrados de piedra terracota bajo la losa, retirados del borde
+        try:
+            from shapely.geometry import Polygon as _SP
+            inner = _SP(o).buffer(0).buffer(-1.8)
+            parts = [inner] if inner.geom_type == 'Polygon' else list(getattr(inner, 'geoms', []))
+            for j, pg in enumerate(parts):
+                if pg.is_empty or pg.area < 6: continue
+                pg = pg.simplify(0.15)
+                bmw = bmesh.new(); uvw = bmw.loops.layers.uv.new('UVMap')
+                add_slab(bmw, uvw, {'o': [list(c) for c in pg.exterior.coords[:-1]], 'h': []}, zr - 0.6, Z_RIBBON, True, 0, 0)
+                bmesh.ops.recalc_face_normals(bmw, faces=bmw.faces)
+                new_obj(f'volumen_pabellon_{k}_{j}', bmw, [M['stone']], C_ARCH)
+        except Exception as e:
+            print('pabellon volume fail', e)
 # columns + brick service volume under the pabellon (interpretive)
 bmc = bmesh.new()
 def column(bm, x, y, z0, z1, r=0.15):
@@ -535,7 +596,7 @@ imr = find_cluster(50, -88)
 for s in PROJ[imr]:
     o = chain([s])
     if len(o) < 3: continue
-    ob = shell('rampa_mirador_escultorico', o, contact=(76.5, -50.5), hmax=2.9, power=1.0, thick=0.4, base_z=Z_RIBBON - 0.05, material=M['ribbon'])
+    ob = shell('rampa_mirador_escultorico', o, contact=(76.5, -50.5), hmax=2.9, power=1.0, thick=0.4, base_z=Z_RIBBON - 0.05, material=M['concrete'])
     # parapets following the ramp
     me = ob.data
     xs = [v.co for v in me.vertices]
