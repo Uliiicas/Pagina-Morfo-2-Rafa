@@ -47,6 +47,8 @@ escala **6,363 px/m** (lámina a 1:1000), error visual < 1 m. Los textos del pan
 | Especies | Verde del plano = palmera (35 %) o latifoliada | Renders |
 | Edificios del entorno | Alturas 3–21 m al azar por lote, torres de ladrillo en 6 posiciones | Renders y corte; no hay datos por lote |
 | Esculturas | Formas abstractas | Solo se conoce su ubicación |
+| Arco-pasarela (v0.3) | Arco de hormigón de ~38 m de luz y ~7 m de flecha que cruza la laguna sobre el Escenario Flotante | Renders 2 y 4 (no hay contorno en el DWG; la ubicación es estimada) |
+| Color de la cinta (v0.3) | Hormigón pigmentado claro, tono arena | Renders 1, 3 y 4 (en la planimetría la cinta es oscura) |
 | Norte | Arriba de la lámina | El símbolo de norte del panel es ambiguo |
 | Sol | Tarde, desde el noroeste | Hemisferio sur; renders con luz cálida |
 

@@ -4,6 +4,13 @@
 
 - **Lapachos** más parecidos a los del render: tronco con ramas visibles, copa armada en varios macizos irregulares (antes era una sola esfera compacta) y un rosa más vivo y menos violeta. Los árboles verdes usan la misma estructura.
 - **Personas a escala**: unas 220 figuras simples, solas o en grupos de 2 o 3, sobre la cinta, los solados y las plazas, como en los renders. Nunca a menos de 4 m de un punto de observación ni debajo de las cubiertas. *Interpretación:* en los archivos no hay ubicación de personas; están para dar escala.
+- 21 panoramas nuevos en 4K. Incluye también todo lo de la v0.3 (arco-pasarela, cinta color arena y luz de tarde).
+
+## v0.3 — Pasarela en arco y luz de tarde
+
+- **Arco-pasarela de hormigón** sobre el Anfiteatro Inundable, con barandas metálicas: un arco de ~38 m de luz y ~7 m de flecha, como el de los renders 2 y 4. *Interpretación:* el DWG no tiene contorno para el arco. Se ubicó cruzando la laguna sobre el Escenario Flotante, porque en el render 4 las gradas en el agua se ven debajo del arco.
+- **Cinta en tono arena** (hormigón pigmentado claro) en lugar del terracota oscuro: en los renders 1, 3 y 4 los paseos junto al agua son claros.
+- **Luz de tarde más cálida**: sol más bajo (26°) y más intenso, cielo con menos peso y exposición ajustada. Las sombras se marcan más.
 - 21 panoramas nuevos en 4K.
 
 ## v0.2 — Cubiertas fieles a los renders y panoramas 4K
