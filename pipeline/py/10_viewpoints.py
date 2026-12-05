@@ -11,7 +11,7 @@ P=[
  ('paseo_escultorico','Paseo Escultórico',-40,112,None),
  ('anfiteatro_inundable','Anfiteatro Inundable y Escenario Flotante «El Camalote»',-58,30,None),
  ('estar_norte','Estar',84,72,None),
- ('pabellon','Pabellón y Servicios',56,22,None),
+ ('pabellon','Pabellón y Servicios',70,-2,None),
  ('murales','Murales Colectivos',92,40,None),
  ('muelles','Muelles',60,-24,None),
  ('circuito_panoramico','Circuito Panorámico',0,-100,'bridge'),

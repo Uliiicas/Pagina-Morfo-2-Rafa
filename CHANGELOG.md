@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.5 — Cubiertas fieles, texturas fotográficas y 8K
+
+Pedido de Ulises sobre la v0.4: los techos no se parecían a los renders, todo se veía borroso y las texturas no tenían calidad.
+
+**Cubiertas, revisadas contra los renders del PDF**
+- **Pabellón (corregido).** Las dos láminas curvas del DWG sobre la orilla este no eran losas planas: son las **velas-cuerno perforadas** del render 1, que se cruzan. La exterior apoya al norte y sube hasta ~15 m hacia el sur. La interior apoya al sur y sube hasta ~12,5 m en su punta norte. Las perforaciones son óvalos en tresbolillo, con un marco macizo en los bordes.
+- **Pabellón de murales.** La losa gruesa de hormigón en voladizo sobre volúmenes de piedra terracota (render 1, a la derecha) se ubicó en la franja junto a la calle (línea de proyección del DWG, x 89–103). Los volúmenes tienen pasos cada ~11 m.
+- **San Expedito**: la vela de hormigón claro ahora es perforada (Corte A-A, render 3).
+- **Área Ecuménica**: canto grueso (70 cm) y redondeado, como en el render 2.
+- **Vela norte**: una sola pieza perforada con dos picos, sin el hueco interior (render 5).
+- Todas las cáscaras tienen los cantos biselados, para que los bordes se lean nítidos.
+- *Interpretación:* hacia dónde sube cada vela y el dibujo de las perforaciones no están en el DWG; se leyeron de los renders.
+
+**Texturas fotográficas (Poly Haven, CC0, aportadas por Ulises)**
+- Hormigón de las velas, las losas y la cinta: `concrete_wall_008`, con juntas y agujeros de encofrado. La cinta además tiene paños de 3 × 1,5 m.
+- Piedra terracota de los volúmenes y de las velas: `red_plaster_weathered`.
+- Solados: `square_concrete_pavers`. Plazas: `patterned_concrete_pavers`.
+- Matas de pasto: `grass_bermuda_01`.
+- Los materiales sin textura fotográfica ganaron grano fino, poros y manchas.
+
+**Definición**
+- Panoramas de **8K** en escritorio (≈23 px por grado, el doble que en 4K). Se carga primero 1K, después 4K y por último 8K. Celulares y equipos con poca memoria siguen con 4K. Con `?res=4k` en la URL se fuerza 4K.
+- Filtro de píxel más fino en el render. El 4K, el 2K y el 1K salen del 8K reducidos con Lanczos.
+- El punto **Pabellón** se movió a la explanada del sur (70, −2), para ver las velas como en el render 1.
+
 ## v0.4 — Vegetación y personas
 
 - **Lapachos** más parecidos a los del render: tronco con ramas visibles, copa armada en varios macizos irregulares (antes era una sola esfera compacta) y un rosa más vivo y menos violeta. Los árboles verdes usan la misma estructura.

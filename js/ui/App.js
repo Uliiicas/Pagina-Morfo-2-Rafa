@@ -12,7 +12,7 @@ export class App {
     this.points = project.points; this.byId = new Map(this.points.map((p) => [p.id, p]));
     this.current = null; this.busy = false;
     this.viewer = new PanoViewer($('.viewer'), this.bus, { fov: project.viewer?.fov ?? 75 });
-    this.cache = new ResourceCache({ renderer: this.viewer.renderer, maxTextures: this.viewer.quality === 'low' ? 3 : 6 });
+    this.cache = new ResourceCache({ renderer: this.viewer.renderer, maxTextures: this.viewer.quality === 'low' ? 3 : 5 });
     this.plan = new PlanMap($('.plan'), this.bus, project);
     this._hud();
     this.bus.on('viewpoint:request', ({ id }) => this.go(id));
@@ -21,16 +21,28 @@ export class App {
 
   // pick the best resolution for this device among the ones the project provides
   panoUrl(p, preview = false) {
-    const res = p.pano; const order = ['4k', '2k', '1k'];
+    const res = p.pano; const order = ['8k', '4k', '2k', '1k'];
     if (preview) return res['1k'] || res['2k'];
     const maxTex = this.viewer.renderer.capabilities.maxTextureSize;
     const q = this.viewer.quality;
     for (const k of order) {
       if (!res[k]) continue;
+      if (k === '8k' && !this.allow8k) continue;
       if (k === '4k' && (q === 'low' || maxTex < 4096)) continue;
       return res[k];
     }
     return res['1k'];
+  }
+
+  // 8K (≈23 px por grado: nítido a pantalla completa en escritorio) sólo en equipos que lo soportan.
+  get allow8k() {
+    if (this._allow8k !== undefined) return this._allow8k;
+    const forced = new URLSearchParams(location.search).get('res');
+    const maxTex = this.viewer.renderer.capabilities.maxTextureSize;
+    const small = Math.min(screen.width, screen.height) < 700;
+    const mem = navigator.deviceMemory ?? 8;
+    this._allow8k = forced ? forced === '8k' : (maxTex >= 8192 && !small && mem >= 4 && this.viewer.quality !== 'low');
+    return this._allow8k;
   }
 
   async start() {
@@ -57,6 +69,11 @@ export class App {
     const url = this.panoUrl(p);
     if (url === this.panoUrl(p, true)) return;
     try {
+      // 8K: primero 4K (rápido) y después 8K, para no esperar con la vista previa borrosa
+      if (url === p.pano['8k'] && p.pano['4k'] && !this.cache.has(url)) {
+        const mid = await this.cache.load(p.pano['4k']);
+        if (this.current === p) this.viewer.setTexture(mid);
+      }
       const tex = await this.cache.load(url);
       if (this.current === p) this.viewer.setTexture(tex);
     } catch (e) { console.warn(e); }

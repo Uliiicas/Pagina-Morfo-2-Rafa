@@ -61,7 +61,7 @@ def N(nt, t, **kw):
 def L(nt, a, b):
     nt.links.new(a, b)
 
-def proc_mat(name, c1, c2, scale=2.0, rough=(0.6, 0.85), bump=0.15, tiles=None, tile_mortar=(0.5, 0.5, 0.5), detail=8.0, use_obj=True):
+def proc_mat(name, c1, c2, scale=2.0, rough=(0.6, 0.85), bump=0.15, tiles=None, tile_mortar=(0.5, 0.5, 0.5), detail=8.0, use_obj=True, speckle=0.0):
     """Procedural PBR-ish material: two-colour noise blend, optional tile/brick pattern, bump."""
     m = mat(name)
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
@@ -76,6 +76,21 @@ def proc_mat(name, c1, c2, scale=2.0, rough=(0.6, 0.85), bump=0.15, tiles=None, 
     ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[1].position = 0.7
     L(nt, n1.outputs['Fac'], ramp.inputs['Fac'])
     colout = ramp.outputs['Color']
+    # v0.5 texturas: grano fino (arido / poros) + manchas grandes, para que el material tenga lectura de cerca y de lejos
+    if speckle > 0:
+        g1 = N(nt, 'ShaderNodeTexNoise', i_Scale=260.0, i_Detail=2.0, i_Roughness=0.5); L(nt, vec, g1.inputs['Vector'])
+        gr = N(nt, 'ShaderNodeValToRGB'); gr.color_ramp.elements[0].position = 0.38; gr.color_ramp.elements[1].position = 0.62
+        gr.color_ramp.elements[0].color = (*[1 - speckle] * 3, 1); gr.color_ramp.elements[1].color = (*[1 + speckle * 0.5] * 3, 1)
+        L(nt, g1.outputs['Fac'], gr.inputs['Fac'])
+        po = N(nt, 'ShaderNodeTexVoronoi', i_Scale=55.0, feature='F1'); L(nt, vec, po.inputs['Vector'])
+        pr = N(nt, 'ShaderNodeMapRange', i_From_Min=0.0, i_From_Max=0.09, i_To_Min=1 - speckle * 1.6, i_To_Max=1.0); L(nt, po.outputs['Distance'], pr.inputs['Value'])
+        st = N(nt, 'ShaderNodeTexNoise', i_Scale=scale * 0.12, i_Detail=5.0); L(nt, vec, st.inputs['Vector'])
+        sr = N(nt, 'ShaderNodeValToRGB'); sr.color_ramp.elements[0].color = (0.86, 0.85, 0.83, 1); sr.color_ramp.elements[1].color = (1.06, 1.05, 1.03, 1)
+        L(nt, st.outputs['Fac'], sr.inputs['Fac'])
+        m1 = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(nt, colout, m1.inputs[6]); L(nt, gr.outputs['Color'], m1.inputs[7])
+        m2 = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(nt, m1.outputs[2], m2.inputs[6]); L(nt, pr.outputs['Result'], m2.inputs[7])
+        m3 = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(nt, m2.outputs[2], m3.inputs[6]); L(nt, sr.outputs['Color'], m3.inputs[7])
+        colout = m3.outputs[2]
     if tiles:
         br = N(nt, 'ShaderNodeTexBrick', i_Scale=1.0, i_Mortar_Size=tiles[2], i_Bias=0.0)
         br.offset = 0.5
@@ -101,12 +116,15 @@ def proc_mat(name, c1, c2, scale=2.0, rough=(0.6, 0.85), bump=0.15, tiles=None, 
         L(nt, mx.outputs[0], bp.inputs['Height'])
     else:
         L(nt, n2.outputs['Fac'], bp.inputs['Height'])
+    if speckle > 0:
+        ab = N(nt, 'ShaderNodeMath', operation='MULTIPLY_ADD'); L(nt, pr.outputs['Result'], ab.inputs[0]); ab.inputs[1].default_value = 0.6
+        L(nt, bp.inputs['Height'].links[0].from_socket, ab.inputs[2]); L(nt, ab.outputs[0], bp.inputs['Height'])
     L(nt, bp.outputs['Normal'], b.inputs['Normal'])
     return m
 
 M = {}
-M['asphalt'] = proc_mat('asfalto', (0.10, 0.10, 0.105), (0.17, 0.165, 0.16), scale=1.5, rough=(0.75, 0.95), bump=0.25)
-M['sidewalk'] = proc_mat('vereda', (0.52, 0.50, 0.46), (0.62, 0.60, 0.56), scale=0.8, tiles=(0.6, 0.6, 0.012), tile_mortar=(0.35, 0.34, 0.32))
+M['asphalt'] = proc_mat('asfalto', (0.10, 0.10, 0.105), (0.17, 0.165, 0.16), scale=1.5, rough=(0.75, 0.95), bump=0.25, speckle=0.18)
+M['sidewalk'] = proc_mat('vereda', (0.52, 0.50, 0.46), (0.62, 0.60, 0.56), scale=0.8, tiles=(0.6, 0.6, 0.012), tile_mortar=(0.35, 0.34, 0.32), speckle=0.1)
 M['grass'] = proc_mat('cesped', (0.10, 0.17, 0.045), (0.22, 0.28, 0.08), scale=0.35, rough=(0.8, 1.0), bump=0.4)
 _g = M['grass'].node_tree
 _n = N(_g, 'ShaderNodeTexNoise', i_Scale=60.0, i_Detail=2.0)
@@ -116,19 +134,86 @@ _r = [n for n in _g.nodes if n.bl_idname == 'ShaderNodeValToRGB'][0]
 _m = N(_g, 'ShaderNodeMix', data_type='RGBA', blend_type='OVERLAY', i_Factor=0.55)
 L(_g, _r.outputs['Color'], _m.inputs[6]); L(_g, _n.outputs['Color'], _m.inputs[7])
 L(_g, _m.outputs[2], _g.nodes['Principled BSDF'].inputs['Base Color'])
-M['paving'] = proc_mat('solado_calcareo', (0.62, 0.52, 0.42), (0.70, 0.60, 0.50), scale=0.6, tiles=(0.4, 0.4, 0.008), tile_mortar=(0.45, 0.40, 0.35))
-M['plaza'] = proc_mat('solado_plaza', (0.66, 0.53, 0.44), (0.74, 0.62, 0.52), scale=0.6, tiles=(0.8, 0.8, 0.01), tile_mortar=(0.5, 0.45, 0.4))
-M['ribbon'] = proc_mat('cinta_hormigon_pigmentado', (0.48, 0.35, 0.26), (0.57, 0.43, 0.33), scale=0.5, rough=(0.55, 0.8), bump=0.12, tiles=(3.0, 1.2, 0.006), tile_mortar=(0.45, 0.32, 0.24))
+# v0.5 nitidez: textura fina de briznas (alto contraste) + manchones grandes + relieve fuerte
+_f = N(_g, 'ShaderNodeTexNoise', i_Scale=220.0, i_Detail=3.0, i_Roughness=0.7)
+L(_g, _t.outputs['Object'], _f.inputs['Vector'])
+_fr = N(_g, 'ShaderNodeValToRGB'); _fr.color_ramp.elements[0].position = 0.35; _fr.color_ramp.elements[1].position = 0.65
+_fr.color_ramp.elements[0].color = (0.55, 0.62, 0.40, 1); _fr.color_ramp.elements[1].color = (1.25, 1.2, 0.95, 1)
+L(_g, _f.outputs['Fac'], _fr.inputs['Fac'])
+_m2 = N(_g, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0)
+L(_g, _m.outputs[2], _m2.inputs[6]); L(_g, _fr.outputs['Color'], _m2.inputs[7])
+_p = N(_g, 'ShaderNodeTexNoise', i_Scale=0.04, i_Detail=2.0); L(_g, _t.outputs['Object'], _p.inputs['Vector'])
+_pr = N(_g, 'ShaderNodeValToRGB'); _pr.color_ramp.elements[0].color = (0.82, 0.86, 0.70, 1); _pr.color_ramp.elements[1].color = (1.1, 1.05, 0.9, 1)
+L(_g, _p.outputs['Fac'], _pr.inputs['Fac'])
+_m3 = N(_g, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0)
+L(_g, _m2.outputs[2], _m3.inputs[6]); L(_g, _pr.outputs['Color'], _m3.inputs[7])
+L(_g, _m3.outputs[2], _g.nodes['Principled BSDF'].inputs['Base Color'])
+_bp = [n for n in _g.nodes if n.bl_idname == 'ShaderNodeBump'][0]
+_bm = N(_g, 'ShaderNodeMath', operation='ADD'); L(_g, _f.outputs['Fac'], _bm.inputs[0])
+L(_g, _bp.inputs['Height'].links[0].from_socket, _bm.inputs[1]); L(_g, _bm.outputs[0], _bp.inputs['Height']); _bp.inputs['Strength'].default_value = 0.6; _bp.inputs['Distance'].default_value = 0.01
+M['paving'] = proc_mat('solado_calcareo', (0.62, 0.52, 0.42), (0.70, 0.60, 0.50), scale=0.6, tiles=(0.4, 0.4, 0.008), tile_mortar=(0.45, 0.40, 0.35), speckle=0.22)
+M['plaza'] = proc_mat('solado_plaza', (0.66, 0.53, 0.44), (0.74, 0.62, 0.52), scale=0.6, tiles=(0.8, 0.8, 0.01), tile_mortar=(0.5, 0.45, 0.4), speckle=0.22)
+M['ribbon'] = proc_mat('cinta_hormigon_pigmentado', (0.48, 0.35, 0.26), (0.57, 0.43, 0.33), scale=0.5, rough=(0.55, 0.8), bump=0.12, tiles=(3.0, 1.2, 0.006), tile_mortar=(0.45, 0.32, 0.24), speckle=0.22)
 M['metal'] = mat('metal_oscuro', (0.10, 0.10, 0.10), 0.45, 1.0)
 M['ribbon_side'] = proc_mat('cinta_borde', (0.40, 0.19, 0.12), (0.48, 0.24, 0.15), scale=1.0)
-M['concrete'] = proc_mat('hormigon_visto', (0.74, 0.68, 0.60), (0.83, 0.78, 0.70), scale=0.7, rough=(0.6, 0.85), bump=0.08)
-M['stone'] = proc_mat('piedra_terracota', (0.50, 0.26, 0.17), (0.66, 0.38, 0.26), scale=1.4, rough=(0.65, 0.9), bump=0.2)
+M['concrete'] = proc_mat('hormigon_visto', (0.74, 0.68, 0.60), (0.83, 0.78, 0.70), scale=0.7, rough=(0.6, 0.85), bump=0.08, speckle=0.16)
+M['stone'] = proc_mat('piedra_terracota', (0.50, 0.26, 0.17), (0.66, 0.38, 0.26), scale=1.4, rough=(0.65, 0.9), bump=0.2, speckle=0.14)
+_st = M['stone'].node_tree
+_wv = N(_st, 'ShaderNodeTexWave', wave_type='BANDS', bands_direction='Z', i_Scale=1.6, i_Distortion=3.5, i_Detail=6.0, i_Detail_Scale=1.5)
+L(_st, [n for n in _st.nodes if n.bl_idname == 'ShaderNodeTexCoord'][0].outputs['Object'], _wv.inputs['Vector'])
+_wr = N(_st, 'ShaderNodeValToRGB'); _wr.color_ramp.elements[0].color = (0.80, 0.74, 0.72, 1); _wr.color_ramp.elements[1].color = (1.12, 1.08, 1.02, 1)
+L(_st, _wv.outputs['Fac'], _wr.inputs['Fac'])
+_bc = _st.nodes['Principled BSDF'].inputs['Base Color']; _src = _bc.links[0].from_socket
+_wm = N(_st, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(_st, _src, _wm.inputs[6]); L(_st, _wr.outputs['Color'], _wm.inputs[7]); L(_st, _wm.outputs[2], _bc)
 M['basin'] = proc_mat('fondo_laguna', (0.40, 0.42, 0.32), (0.54, 0.54, 0.42), scale=0.3, bump=0.3)
 M['bank'] = proc_mat('borde_laguna', (0.50, 0.47, 0.42), (0.60, 0.57, 0.50), scale=1.0)
 M['brick'] = proc_mat('ladrillo_visto', (0.48, 0.20, 0.12), (0.60, 0.28, 0.17), scale=1.0, tiles=(0.25, 0.065, 0.012), tile_mortar=(0.62, 0.58, 0.52), use_obj=True)
 M['marble'] = mat('escultura_marmol', (0.85, 0.84, 0.80), 0.35)
 M['steel'] = mat('acero', (0.15, 0.15, 0.15), 0.4, 0.8)
 M['zebra'] = mat('pintura_vial', (0.85, 0.85, 0.82), 0.6)
+
+# v0.5: texturas fotograficas (Poly Haven, CC0) si estan disponibles en /tmp/w/tex/<slug>/ ; si no, quedan las procedurales
+import glob as _glob
+def img_mat(name, folder, size_m, tint=(1, 1, 1), bump_only=False, joints=None):
+    def f(*keys):
+        for k in keys:
+            g = sorted(_glob.glob(os.path.join(folder, f'*{k}*')))
+            g = [x for x in g if x.lower().endswith(('.jpg', '.png', '.jpeg', '.exr'))]
+            if g: return g[0]
+    dif, nor, rou = f('diff', 'col', 'albedo', 'Color'), f('nor_gl', 'normal_gl', 'NormalGL', 'nor'), f('rough', 'Roughness')
+    if not dif: return None
+    m = mat(name); nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1 / size_m, 1 / size_m, 1 / size_m); L(nt, tc.outputs['Object'], mp.inputs['Vector'])
+    def tex(path, data):
+        t = N(nt, 'ShaderNodeTexImage'); t.image = bpy.data.images.load(path, check_existing=True)
+        t.projection = 'BOX'; t.projection_blend = 0.25
+        if data: t.image.colorspace_settings.name = 'Non-Color'
+        L(nt, mp.outputs['Vector'], t.inputs['Vector']); return t
+    td = tex(dif, False)
+    mx = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0)
+    L(nt, td.outputs['Color'], mx.inputs[6]); mx.inputs[7].default_value = (*tint, 1)
+    colsrc = mx.outputs[2]
+    if joints:  # juntas de dilatacion (paños de la cinta)
+        br = N(nt, 'ShaderNodeTexBrick', i_Scale=1.0, i_Mortar_Size=joints[2], i_Bias=0.0); br.offset = 0.5
+        br.inputs['Brick Width'].default_value = joints[0]; br.inputs['Row Height'].default_value = joints[1]
+        br.inputs['Color1'].default_value = (1, 1, 1, 1); br.inputs['Color2'].default_value = (0.94, 0.94, 0.94, 1); br.inputs['Mortar'].default_value = (0.45, 0.45, 0.45, 1)
+        L(nt, tc.outputs['Object'], br.inputs['Vector'])
+        mj = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(nt, colsrc, mj.inputs[6]); L(nt, br.outputs['Color'], mj.inputs[7]); colsrc = mj.outputs[2]
+    L(nt, colsrc, b.inputs['Base Color'])
+    if rou: L(nt, tex(rou, True).outputs['Color'], b.inputs['Roughness'])
+    if nor:
+        nm = N(nt, 'ShaderNodeNormalMap', i_Strength=1.0); L(nt, tex(nor, True).outputs['Color'], nm.inputs['Color']); L(nt, nm.outputs['Normal'], b.inputs['Normal'])
+    print('TEXTURA', name, os.path.basename(dif))
+    return m
+TEXDIR = os.environ.get('TEXDIR', '/tmp/w/tex')
+for _k, _slug, _size, _tint in (('concrete', 'concrete_wall_008', 2.5, (1.0, 0.97, 0.92)), ('stone', 'red_plaster_weathered', 2.0, (1, 1, 1)),
+                                ('paving', 'square_concrete_pavers', 4.0, (1.62, 1.45, 1.22)), ('plaza', 'patterned_concrete_pavers', 3.0, (1.55, 1.40, 1.18)),
+                                ('ribbon', 'concrete_wall_008', 3.0, (1.28, 1.08, 0.88))):
+    _d = os.path.join(TEXDIR, _slug)
+    if os.path.isdir(_d):
+        _m = img_mat(M[_k].name + '_foto', _d, _size, _tint, joints=(3.0, 1.5, 0.008) if _k == 'ribbon' else None)
+        if _m: M[_k] = _m
 
 # water
 mw = bpy.data.materials.new('agua');
@@ -216,8 +301,11 @@ M['shrub'] = alpha_mat('arbusto_tropical', f'{T}/shrub_tropical.png')
 M['shrub_fl'] = alpha_mat('arbusto_flor', f'{T}/shrub_flower.png')
 M['frond'] = alpha_mat('hoja_palmera', f'{T}/palm_frond.png', translucent=0.35)
 M['grassb'] = alpha_mat('pasto', f'{T}/grass_blades.png', translucent=0.3)
+_gp = os.path.join(TEXDIR, 'grass_bermuda_01', 'grass_rgba_2k.png')
+GRASS_ATLAS = os.path.exists(_gp)
+if GRASS_ATLAS: M['grassb'] = alpha_mat('pasto_bermuda', _gp, translucent=0.35)  # v0.5: matas fotograficas (Poly Haven)
 M['bark'] = proc_mat('corteza', (0.22, 0.17, 0.12), (0.33, 0.27, 0.20), scale=4.0, bump=0.5)
-M['palmtrunk'] = proc_mat('tronco_palmera', (0.36, 0.32, 0.26), (0.48, 0.43, 0.36), scale=3.0, bump=0.6)
+M['palmtrunk'] = proc_mat('tronco_palmera', (0.26, 0.23, 0.19), (0.40, 0.36, 0.30), scale=3.0, bump=0.8)
 
 # ---------------------------------------------------------------- mesh helpers
 def new_obj(name, bm, material_list, coll):
@@ -430,7 +518,7 @@ for f in bmT.faces:
 new_obj('torres_ladrillo', bmT, [M['tower']], C_BUILD)
 
 # ---------------------------------------------------------------- architecture: lifted shells of the "cinta"
-def shell(name, outline, contact, hmax, power=1.6, thick=0.22, material=None, contact_line=None, base_z=Z_RIBBON, res=0.6, holes=None):
+def shell(name, outline, contact, hmax, power=1.6, thick=0.22, material=None, contact_line=None, base_z=Z_RIBBON, res=0.6, holes=None, uv_scale=1.0, bevel=True):
     """Thin shell over a planar outline. Height grows from a ground-contact point/line to hmax
     at the farthest point (the 'cinta' peeling up from the ground, as in Corte A-A)."""
     poly = {'o': outline, 'h': holes or []}
@@ -461,12 +549,20 @@ def shell(name, outline, contact, hmax, power=1.6, thick=0.22, material=None, co
     for v in bm.verts:
         d = dist(Vector((v.co.x, v.co.y, 0))) / dmax
         v.co.z = base_z + 0.05 + hmax * (d ** power)
+    # v0.5: UV en metros sobre la superficie (para celosias) + capa ST con la distancia al borde (marco macizo)
+    from shapely.geometry import Polygon as _SP, Point as _Pt
+    _sp = _SP(outline, holes or []).buffer(0); _bd = _sp.boundary
+    stl = bm.loops.layers.uv.new('ST')
     for f in bm.faces:
-        for l_ in f.loops: l_[uvl].uv = (l_.vert.co.x * 0.25, l_.vert.co.y * 0.25 + l_.vert.co.z * 0.25)
+        for l_ in f.loops:
+            co = l_.vert.co
+            l_[uvl].uv = (co.x * uv_scale, (co.y + 0.8 * co.z) * uv_scale)
+            l_[stl].uv = (0.5, 0.5 * min(1.0, _bd.distance(_Pt(co.x, co.y)) / 2.2))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = new_obj(name, bm, [material or M['concrete']], C_ARCH)
     sol = ob.modifiers.new('espesor', 'SOLIDIFY'); sol.thickness = thick; sol.offset = 0
-    ob.modifiers.new('suave', 'WEIGHTED_NORMAL') if False else None
+    if bevel:
+        bv = ob.modifiers.new('canto', 'BEVEL'); bv.width = min(0.12, thick * 0.3); bv.segments = 3; bv.limit_method = 'ANGLE'
     for p in ob.data.polygons: p.use_smooth = True
     return ob
 
@@ -508,6 +604,57 @@ def find_cluster(x, y):
         if best is None or d < best[0]: best = (d, i)
     return best[1]
 
+# ---- v0.5: celosia de perforaciones ovaladas (render 1). UV 'UVMap' = metros (a lo largo, a lo ancho);
+# UV 'ST' = (t, s) normalizados para dejar un marco macizo en los bordes y achicar los huecos hacia ellos.
+def oval_lattice_mat(name, col, ca=1.15, cb=0.72, rx=0.40, ry=0.33, tex_slug=None):
+    m = mat(name, col, 0.72)
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    uv = N(nt, 'ShaderNodeUVMap'); uv.uv_map = 'UVMap'
+    st = N(nt, 'ShaderNodeUVMap'); st.uv_map = 'ST'
+    sp = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, uv.outputs['UV'], sp.inputs[0])
+    ss = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, st.outputs['UV'], ss.inputs[0])
+    def M_(op, a, b_=None, c=None):
+        n = N(nt, 'ShaderNodeMath', operation=op)
+        for i, v in enumerate((a, b_, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L(nt, v, n.inputs[i])
+        return n.outputs[0]
+    ua = M_('DIVIDE', sp.outputs['X'], ca); vb = M_('DIVIDE', sp.outputs['Y'], cb)
+    row = M_('FLOOR', vb); off = M_('MULTIPLY', M_('FLOORED_MODULO', row, 2.0), 0.5)
+    fu = M_('SUBTRACT', M_('FRACT', M_('ADD', ua, off)), 0.5)
+    fv = M_('SUBTRACT', M_('FRACT', vb), 0.5)
+    d = M_('SQRT', M_('ADD', M_('POWER', M_('DIVIDE', fu, rx), 2.0), M_('POWER', M_('DIVIDE', fv, ry), 2.0)))
+    s_ = ss.outputs['Y']; t_ = ss.outputs['X']
+    ms = M_('MINIMUM', s_, M_('SUBTRACT', 1.0, s_)); mt = M_('MINIMUM', t_, M_('SUBTRACT', 1.0, t_))
+    ks = M_('MINIMUM', M_('MAXIMUM', M_('MULTIPLY', M_('SUBTRACT', ms, 0.07), 4.0), 0.0), 1.0)
+    kt = M_('MINIMUM', M_('MAXIMUM', M_('MULTIPLY', M_('SUBTRACT', mt, 0.015), 25.0), 0.0), 1.0)
+    k = M_('MULTIPLY', M_('POWER', ks, 0.6), kt)
+    hole = M_('LESS_THAN', d, k)
+    alpha = M_('SUBTRACT', 1.0, hole)
+    L(nt, alpha, b.inputs['Alpha'])
+    # tono: leve variacion para que no quede plano
+    nz = N(nt, 'ShaderNodeTexNoise', i_Scale=0.9, i_Detail=6.0); L(nt, uv.outputs['UV'], nz.inputs['Vector'])
+    rp = N(nt, 'ShaderNodeValToRGB'); rp.color_ramp.elements[0].color = (*[c * 0.82 for c in col], 1); rp.color_ramp.elements[1].color = (*[min(1, c * 1.12) for c in col], 1)
+    L(nt, nz.outputs['Fac'], rp.inputs['Fac']); L(nt, rp.outputs['Color'], b.inputs['Base Color'])
+    if tex_slug and os.path.isdir(os.path.join(TEXDIR, tex_slug)):  # v0.5: textura fotografica sobre la lamina
+        d_ = os.path.join(TEXDIR, tex_slug)
+        fd = sorted(_glob.glob(d_ + '/*diff*'))[0]; fn = (sorted(_glob.glob(d_ + '/*nor_gl*')) or [None])[0]
+        mp_ = N(nt, 'ShaderNodeMapping'); mp_.inputs['Scale'].default_value = (0.4, 0.4, 0.4); L(nt, uv.outputs['UV'], mp_.inputs['Vector'])
+        ti = N(nt, 'ShaderNodeTexImage'); ti.image = bpy.data.images.load(fd, check_existing=True); L(nt, mp_.outputs['Vector'], ti.inputs['Vector'])
+        gm = N(nt, 'ShaderNodeRGBToBW'); L(nt, ti.outputs['Color'], gm.inputs['Color'])
+        gr_ = N(nt, 'ShaderNodeMapRange', i_From_Min=0.2, i_From_Max=0.6, i_To_Min=0.7, i_To_Max=1.2); L(nt, gm.outputs['Val'], gr_.inputs['Value'])
+        mm = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY', i_Factor=1.0); L(nt, rp.outputs['Color'], mm.inputs[6]); L(nt, gr_.outputs['Result'], mm.inputs[7])
+        L(nt, mm.outputs[2], b.inputs['Base Color'])
+        if fn:
+            tn = N(nt, 'ShaderNodeTexImage'); tn.image = bpy.data.images.load(fn, check_existing=True); tn.image.colorspace_settings.name = 'Non-Color'
+            L(nt, mp_.outputs['Vector'], tn.inputs['Vector']); nm_ = N(nt, 'ShaderNodeNormalMap', i_Strength=0.8); L(nt, tn.outputs['Color'], nm_.inputs['Color']); L(nt, nm_.outputs['Normal'], b.inputs['Normal'])
+    return m
+M['lattice_oval'] = oval_lattice_mat('celosia_ovalada_terracota', (0.36, 0.19, 0.11), rx=0.42, ry=0.36, tex_slug='red_plaster_weathered')
+
+M['lattice_light'] = oval_lattice_mat('celosia_hormigon_claro', (0.74, 0.68, 0.60), ca=0.95, cb=0.62, rx=0.38, ry=0.34, tex_slug='concrete_wall_008')
+M['lattice_dark'] = oval_lattice_mat('celosia_terracota_oscura', (0.26, 0.14, 0.09), ca=1.0, cb=0.7, rx=0.40, ry=0.36, tex_slug='red_plaster_weathered')
+
 SHELLS = []
 def try_shell(name, near, **kw):
     i = find_cluster(*near)
@@ -530,10 +677,10 @@ def try_shell(name, near, **kw):
 
 # San Expedito: perforated "vela" over the grotto, low at the east edge, rising to ~4.5 m on the water side (Corte A-A)
 # v0.2 (renders 3 y 5): vela triangular de hormigon claro que toca el suelo en su punta sur y se eleva hacia el agua
-try_shell('vela_san_expedito', (-12, -222), contact=(-12.7, -244.8), hmax=8.0, power=1.05, thick=0.35)
+try_shell('vela_san_expedito', (-12, -222), contact=(-12.7, -244.8), hmax=8.0, power=1.05, thick=0.4, material=M['lattice_light'])  # v0.5: perforada (Corte A-A, render 3)
 # Area Ecumenica: concrete shell rising to ~6 m (Corte A-A)
 # v0.2 (renders 2 y 5): cascara de hormigon que nace en el vertice este y se levanta sobre las gradas hacia el agua
-try_shell('cubierta_ecumenica', (-20, -292), contact=(4.3, -303.0), hmax=7.5, power=1.25, thick=0.4)
+try_shell('cubierta_ecumenica', (-20, -292), contact=(4.3, -303.0), hmax=7.5, power=1.25, thick=0.7)  # v0.5: canto grueso y redondeado (render 2)
 # North tip (Bosque de Lapachos / Aguas Danzantes access): perforated horn rising to ~8 m (render 1)
 # v0.2 (renders 1, 3 y 5): velas perforadas gemelas, altas y afiladas hacia la punta sobre el agua
 # El contorno del DWG es abierto: se cierra con un concave hull de sus lineas y se resta el triangulo interior (patio).
@@ -550,48 +697,134 @@ def _vela_norte():
     tri = [g for g in getattr(unary_union([s_.buffer(0.35) for s_ in segs]), 'geoms', []) if len(g.interiors)]
     holes = [[list(c) for c in SP(t.interiors[0]).buffer(0.3).exterior.coords[:-1]] for t in tri]
     o = [list(c) for c in hull.exterior.coords[:-1]]
-    SHELLS.append(shell('vela_norte', o, contact=(91.6, 173.5), hmax=14.0, power=1.6, thick=0.3, material=M['lattice'], holes=holes))
+    SHELLS.append(shell('vela_norte', o, contact=(91.6, 173.5), hmax=14.0, power=1.6, thick=0.3, material=M['lattice_dark']))  # v0.5: sin patio interior, dos picos (render 5)
 _vela_norte()
 # Aula Abierta canopies
 try_shell('cubierta_aula_abierta', (-110, -515), contact=(-146, -528), hmax=6.0, power=1.2, thick=0.35, each=True)
 
-# Pabellon / Servicios: three curved roof blades (flat roofs, render 1) at 3.2 / 3.8 / 4.4 m
 def flat_roof(name, outline, z, thick=0.35, material=None):
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
     add_slab(bm, uvl, {'o': outline, 'h': []}, z, z - thick, True, 0, 0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return new_obj(name, bm, [material or M['concrete']], C_ARCH)
-ip = find_cluster(58, 30)
-for k, s in enumerate(PROJ[ip]):
-    o = chain([s])
-    if len(o) >= 3:
-        zr = 3.6 + 0.4 * (k % 3)
-        flat_roof(f'cubierta_pabellon_{k}', o, zr, 0.6)
-        # v0.2 (render 1): volumenes cerrados de piedra terracota bajo la losa, retirados del borde
-        try:
-            from shapely.geometry import Polygon as _SP
-            inner = _SP(o).buffer(0).buffer(-1.8)
-            parts = [inner] if inner.geom_type == 'Polygon' else list(getattr(inner, 'geoms', []))
-            for j, pg in enumerate(parts):
-                if pg.is_empty or pg.area < 6: continue
-                pg = pg.simplify(0.15)
-                bmw = bmesh.new(); uvw = bmw.loops.layers.uv.new('UVMap')
-                add_slab(bmw, uvw, {'o': [list(c) for c in pg.exterior.coords[:-1]], 'h': []}, zr - 0.6, Z_RIBBON, True, 0, 0)
-                bmesh.ops.recalc_face_normals(bmw, faces=bmw.faces)
-                new_obj(f'volumen_pabellon_{k}_{j}', bmw, [M['stone']], C_ARCH)
-        except Exception as e:
-            print('pabellon volume fail', e)
+
+def _polyline_param(curve):
+    """returns function p -> (arc fraction of closest point, distance) for a polyline"""
+    P = [Vector((x, y, 0)) for x, y in curve]
+    acc = [0.0]
+    for i in range(1, len(P)): acc.append(acc[-1] + (P[i] - P[i - 1]).length)
+    Ltot = acc[-1]
+    def f(p):
+        best = (1e9, 0.0)
+        for i in range(len(P) - 1):
+            a, c = P[i], P[i + 1]
+            q, tt = geometry.intersect_point_line(p, a, c)
+            tt = max(0.0, min(1.0, tt)); q = a + (c - a) * tt
+            dd = (p - q).length
+            if dd < best[0]: best = (dd, (acc[i] + tt * (acc[i + 1] - acc[i])) / Ltot)
+        return best[1], best[0]
+    return f, Ltot
+
+def horn_sail(name, outline, west, east, contact_at_start, H, power=1.5, low=0.0, thick=0.16, res=0.45, material=None):
+    """Vela-cuerno: la planta del DWG es la proyeccion de la vela. Apoya en un extremo (t=0) y sube hasta H en el otro;
+    el borde 'east' sube mas que el 'west' (la lamina se inclina, como en el render 1)."""
+    flat, tris, loops = tess({'o': outline, 'h': []})
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); stl = bm.loops.layers.uv.new('ST')
+    vs = [bm.verts.new((v.x, v.y, 0)) for v in flat]
+    for t in tris:
+        try: bm.faces.new((vs[t[0]], vs[t[1]], vs[t[2]]))
+        except ValueError: pass
+    for _ in range(8):
+        long_e = [e for e in bm.edges if e.calc_length() > res]
+        if not long_e: break
+        bmesh.ops.subdivide_edges(bm, edges=long_e, cuts=1, use_grid_fill=False)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+    fw, Lw = _polyline_param(west); fe, Le = _polyline_param(east)
+    Lm = 0.5 * (Lw + Le)
+    data = {}
+    for v in bm.verts:
+        p = Vector((v.co.x, v.co.y, 0))
+        tw, dw = fw(p); te, de = fe(p)
+        s = dw / max(1e-6, dw + de)
+        t = tw * (1 - s) + te * s
+        if not contact_at_start: t = 1 - t
+        data[v.index] = (t, s, dw)
+        v.co.z = Z_RIBBON + 0.04 + H * (t ** power) * (low + (1 - low) * s ** 1.25)
+    for f in bm.faces:
+        for l_ in f.loops:
+            t, s, dw = data[l_.vert.index]
+            l_[uvl].uv = (t * Lm, math.hypot(dw, l_.vert.co.z - Z_RIBBON))
+            l_[stl].uv = (t, s)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = new_obj(name, bm, [material or M['lattice_oval']], C_ARCH)
+    sol = ob.modifiers.new('espesor', 'SOLIDIFY'); sol.thickness = thick; sol.offset = 0
+    for p_ in ob.data.polygons: p_.use_smooth = True
+    return ob
+
+# Pabellon (v0.5, renders 1 y 3): las dos laminas curvas de la orilla este (DWG, capa de proyecciones) son
+# VELAS-CUERNO perforadas que se cruzan: la exterior apoya al norte y sube hacia el sur; la interior apoya al
+# sur y sube hasta su punta afilada al norte. Alturas leidas del render 1 (~15 m y ~13 m).
+def _velas_pabellon():
+    A_, B_ = PROJ[find_cluster(58, 50)], PROJ[find_cluster(55, 15)]
+    c11 = A_ if any(abs(p[1] - 74.5) < 0.5 for s in A_ for p in s) else B_
+    c12 = B_ if c11 is A_ else A_
+    def seg(cl, a):  # polyline of cluster cl whose first or last point is closest to a
+        best = min(cl, key=lambda s: min(math.hypot(s[0][0] - a[0], s[0][1] - a[1]), math.hypot(s[-1][0] - a[0], s[-1][1] - a[1])) + (0 if len(s) > 2 else 100))
+        return best if math.hypot(best[0][0] - a[0], best[0][1] - a[1]) < math.hypot(best[-1][0] - a[0], best[-1][1] - a[1]) else best[::-1]
+    # exterior (A): oeste = (58,62.8)->(45.4,27.8)->(59.9,-6) ; este = (64.9,65.5)->(54.1,29.7)->(64.9,6.8)
+    wA = seg(c11, (58.0, 62.8)) + seg(c12, (45.4, 27.8))[1:]
+    eA = seg(c11, (64.9, 65.5)) + seg(c12, (54.1, 29.7))[1:]
+    oA = wA + eA[::-1]
+    # interior (B): oeste = (70.4,74.5)->(49.9,35.6)->(55.3,6.3) ; este = (72.2,72.9)->(63.1,20.2) + cierre a (55.3,6.3)
+    wB = seg(c11, (70.4, 74.5)) + seg(c12, (49.9, 35.6))[1:]
+    eB = seg(c11, (72.2, 72.9)) + [list(wB[-1])]
+    oB = wB + eB[::-1]
+    print('velas pabellon', len(oA), len(oB), wA[0], wA[-1], wB[0], wB[-1])
+    SHELLS.append(horn_sail('vela_pabellon_exterior', oA, wA, eA, contact_at_start=True, H=15.0, power=1.5))
+    SHELLS.append(horn_sail('vela_pabellon_interior', oB, wB, eB, contact_at_start=False, H=12.5, power=1.5))
+_velas_pabellon()
+
+# Pabellon de murales (v0.5, render 1 a la derecha): losa gruesa de hormigon en voladizo sobre volumenes de piedra
+# terracota, a lo largo de la franja de la cinta junto a la calle (DWG: linea de proyeccion x 89-98, y -12..60).
+EXCL = []
+def _pabellon_murales():
+    from shapely.geometry import Polygon as _SP, box as _box
+    from shapely.ops import unary_union as _uu
+    l6 = PROJ[find_cluster(95, 25)][0]
+    l6 = sorted(l6, key=lambda p: p[1])
+    region = _SP([(l6[0][0], l6[0][1] - 3.5)] + [tuple(p) for p in l6] + [(l6[-1][0], l6[-1][1]), (106, l6[-1][1]), (106, l6[0][1] - 3.5)]).buffer(0)
+    # contorno limpio: la linea de proyeccion del DWG (borde oeste) y su paralela a 5,8 m hacia la calle
+    from shapely.geometry import LineString as _L0
+    ln = _L0([(p_[0], p_[1] - 0.0) for p_ in l6])
+    ln = _L0([ln.interpolate(i / 80, normalized=True) for i in range(81)])
+    off = ln.offset_curve(-5.8, quad_segs=8, join_style=1)
+    oc = list(off.coords)
+    if math.hypot(oc[0][0] - ln.coords[0][0], oc[0][1] - ln.coords[0][1]) > math.hypot(oc[-1][0] - ln.coords[0][0], oc[-1][1] - ln.coords[0][1]): oc = oc[::-1]
+    slab = _SP(list(ln.coords) + oc[::-1]).buffer(0)
+    EXCL.append(slab.buffer(0.8))
+    zt = Z_RIBBON + 4.4
+    flat_roof('pabellon_murales_losa', [list(c) for c in slab.exterior.coords[:-1]], zt, 0.75)
+    # volumenes: banda este, retirada 0.9 m del borde de la losa, con pasos cada ~11 m
+    from shapely.affinity import translate as _tr
+    from shapely.geometry import LineString as _LS
+    west_band = _LS(l6).buffer(3.0, cap_style=2)
+    vol = slab.buffer(-0.9).difference(west_band)
+    cuts = _uu([_box(80, y, 110, y + 2.2) for y in range(-8, 60, 11)])
+    vol = vol.difference(cuts)
+    for j, pg in enumerate(getattr(vol, 'geoms', [vol])):
+        if pg.geom_type != 'Polygon' or pg.area < 4: continue
+        bmw = bmesh.new(); uvw = bmw.loops.layers.uv.new('UVMap')
+        add_slab(bmw, uvw, {'o': [list(c) for c in pg.simplify(0.1).exterior.coords[:-1]], 'h': []}, zt - 0.75, Z_RIBBON, True, 0, 0, wall_uv=True)
+        bmesh.ops.recalc_face_normals(bmw, faces=bmw.faces)
+        new_obj(f'pabellon_murales_volumen_{j}', bmw, [M['stone']], C_ARCH)
+    print('pabellon murales', round(slab.area), 'm2')
+_pabellon_murales()
+
 # columns + brick service volume under the pabellon (interpretive)
 bmc = bmesh.new()
 def column(bm, x, y, z0, z1, r=0.15):
     bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=r, radius2=r, depth=z1 - z0,
                           matrix=Matrix.Translation((x, y, (z0 + z1) / 2)))
-# murales colectivos: long strip along the street (cluster near (95, 20)) -> canopy at 3.0 m + mural wall
-im_ = find_cluster(95, 25)
-for k, s in enumerate(PROJ[im_]):
-    o = chain([s])
-    if len(o) >= 3:
-        flat_roof(f'cubierta_murales_{k}', o, 3.0, 0.25)
 # Mirador escultorico: elevated ramp from +0,10 (NE) to +3,00 (SW, DWG level) over the water
 imr = find_cluster(50, -88)
 for s in PROJ[imr]:
@@ -772,15 +1005,16 @@ def palm(name, height):
     lean = Vector((random.uniform(-0.8, 0.8), random.uniform(-0.8, 0.8), 0))
     pts = [Vector((0, 0, 0)) + lean * (t ** 2) + Vector((0, 0, height * t)) for t in [i / 6 for i in range(7)]]
     for i in range(6):
-        trunk(bm, pts[i], pts[i + 1], 0.24 - 0.012 * i, 0.23 - 0.012 * (i + 1), 10)
+        trunk(bm, pts[i], pts[i + 1], 0.30 - 0.018 * i, 0.29 - 0.018 * (i + 1), 10)
     tr = new_obj(name + '_tronco', bm, [M['palmtrunk']], C_ASSETS)
     bmf = bmesh.new(); uvl = bmf.loops.layers.uv.new('UVMap')
     top = pts[-1]
-    nf = 16
+    nf = 28  # v0.4->v0.5: copa llena con hojas caidas (renders 1 y 3)
     for k in range(nf):
         a = k * (2 * math.pi / nf) + random.uniform(-0.15, 0.15)
-        up = random.uniform(-0.2, 0.7)
-        Lf = random.uniform(3.2, 4.2); seg = 8
+        ring = k % 3
+        up = (random.uniform(0.4, 0.8), random.uniform(0.0, 0.4), random.uniform(-0.6, -0.2))[ring]
+        Lf = random.uniform(3.4, 4.8); seg = 8
         prev = None
         for j in range(seg + 1):
             t = j / seg
@@ -853,10 +1087,15 @@ def grass_clump():
     for k in range(4):
         a = k * math.pi / 4 + random.uniform(-0.2, 0.2)
         dx, dy = math.cos(a) * 0.16, math.sin(a) * 0.16
-        h = random.uniform(0.09, 0.15)
+        h = random.uniform(0.14, 0.22)
         vs = [bm.verts.new((-dx, -dy, 0)), bm.verts.new((dx, dy, 0)), bm.verts.new((dx * 1.2, dy * 1.2, h)), bm.verts.new((-dx * 1.2, -dy * 1.2, h))]
         f = bm.faces.new(vs)
-        for l_, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l_[uvl].uv = uv
+        if GRASS_ATLAS:  # una de las 8 matas del atlas (filas superior y media)
+            ci, ri = random.randrange(4), random.choice((1, 2))
+            u0, u1, v0, v1 = ci / 4 + 0.01, (ci + 1) / 4 - 0.01, ri / 3 + 0.01, (ri + 1) / 3 - 0.02
+            for l_, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))): l_[uvl].uv = uv
+        else:
+            for l_, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l_[uvl].uv = uv
     ob = new_obj('mata_pasto', bm, [M['grassb']], C_ASSETS); ob.location = (0, 0, -500)
     return ob
 
@@ -962,14 +1201,34 @@ def persona_master(name, shirt, pants, skin, female=False):
     n_leg = len(bm.faces)
     if female: cyl(0, 0, 0.55, 0.95, 0.24, 0.17, 10)  # skirt/dress
     n_sk = len(bm.faces)
-    cyl(0, 0, 0.82, 1.42, 0.17, 0.2, 10)  # torso
-    cyl(-0.24, 0, 0.85, 1.40, 0.045, 0.055); cyl(0.24, 0, 0.85, 1.40, 0.045, 0.055)  # arms
+    cyl(0, 0, 0.82, 1.38, 0.15, 0.19, 12)  # torso (cintura -> pecho)
+    bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.2, matrix=Matrix.Translation((0, 0, 1.36)) @ Matrix.Diagonal((1.0, 0.55, 0.32, 1)))  # hombros
     n_torso = len(bm.faces)
-    bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=0.11, matrix=Matrix.Translation((0, 0, 1.56)))
+    # brazos colgando, levemente separados (piel en antebrazo)
+    for sx in (-1, 1):
+        cyl(sx * 0.215, 0, 1.08, 1.38, 0.05, 0.055)
+    n_arm = len(bm.faces)
+    for sx in (-1, 1):
+        cyl(sx * 0.225, 0, 0.80, 1.08, 0.038, 0.045)
+    cyl(0, 0, 1.40, 1.50, 0.05, 0.05)  # cuello
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.105, matrix=Matrix.Translation((0, 0.0, 1.6)) @ Matrix.Diagonal((0.9, 1.0, 1.15, 1)))
+    n_head = len(bm.faces)
+    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=6, radius=0.112, matrix=Matrix.Translation((0, 0.015, 1.64)) @ Matrix.Diagonal((0.92, 1.02, 0.9 if not female else 1.25, 1)))  # pelo
+    n_hair = len(bm.faces)
+    for sx in (-1, 1):
+        bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((sx * 0.09, -0.04, 0.035)) @ Matrix.Diagonal((0.09, 0.24, 0.07, 1)))  # calzado
     for i, f in enumerate(bm.faces):
-        f.material_index = 0 if i < n_leg else (1 if i < n_torso else 2)
+        if i < n_leg: mi = 0
+        elif i < n_sk: mi = 1 if female else 0
+        elif i < n_arm: mi = 1
+        elif i < n_head: mi = 2
+        elif i < n_hair: mi = 3
+        else: mi = 4
+        f.material_index = mi
     mp = mat(name + '_pant', pants, 0.8); ms = mat(name + '_cam', shirt, 0.8); mk = mat(name + '_piel', skin, 0.6)
-    ob = new_obj(name, bm, [mp, ms, mk], C_ASSETS)
+    mh = mat(name + '_pelo', random.choice(((0.05, 0.04, 0.03), (0.15, 0.09, 0.05), (0.30, 0.22, 0.12))), 0.5)
+    mz = mat(name + '_calzado', (0.08, 0.08, 0.08), 0.5)
+    ob = new_obj(name, bm, [mp, ms, mk, mh, mz], C_ASSETS)
     for p_ in ob.data.polygons: p_.use_smooth = True
     ob.hide_render = True; ob.location = (0, 0, -100)
     return ob
@@ -977,7 +1236,7 @@ random.seed(42)
 PAL = [((0.85, 0.82, 0.75), (0.25, 0.27, 0.32)), ((0.62, 0.20, 0.16), (0.20, 0.22, 0.28)), ((0.92, 0.92, 0.90), (0.55, 0.48, 0.38)),
        ((0.20, 0.30, 0.45), (0.15, 0.15, 0.17)), ((0.78, 0.62, 0.40), (0.86, 0.84, 0.78)), ((0.35, 0.45, 0.30), (0.30, 0.26, 0.22))]
 SKIN = [(0.72, 0.52, 0.40), (0.55, 0.38, 0.27), (0.82, 0.64, 0.52)]
-PMASTERS = [persona_master(f'persona_{i}', PAL[i % 6][0], PAL[i % 6][1], SKIN[i % 3], female=(i % 2 == 1)) for i in range(8)]
+PMASTERS = [persona_master(f'persona_{i}', PAL[i % 6][0], PAL[i % 6][1], SKIN[i % 3], female=(i % 2 == 1)) for i in range(12)]
 def place_people(n=220):
     from shapely.geometry import Polygon as _SP, Point as _Pt
     from shapely.ops import unary_union as _uu
@@ -990,6 +1249,7 @@ def place_people(n=220):
     from shapely.geometry import MultiPoint as _MP
     roofs = _uu([shapely.concave_hull(_MP([q for seg in cl for q in seg]), ratio=0.3).buffer(1.5) for cl in PROJ if sum(len(seg) for seg in cl) >= 3])
     walk = walk.difference(roofs)
+    if EXCL: walk = walk.difference(_uu(EXCL))
     x0, y0, x1, y1 = walk.bounds; placed = []; tries = 0
     while len(placed) < n and tries < 20000:
         tries += 1
@@ -1015,6 +1275,7 @@ sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 24; sc.cycles.transmission_bounces = 8
 sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
 sc.cycles.blur_glossy = 1.0
+sc.render.filter_size = 1.0  # v0.5: menos suavizado por pixel
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.exposure = -0.5
 try: sc.view_settings.look = 'AgX - Medium High Contrast'

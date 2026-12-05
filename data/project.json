@@ -1,5 +1,5 @@
 {
- "version": "0.4",
+ "version": "0.5",
  "title": "Parque Urbano Apyra'y",
  "viewer": {
   "fov": 75
@@ -33,7 +33,8 @@
    "pano": {
     "1k": "assets/pano/patio_urbano/1k.jpg",
     "2k": "assets/pano/patio_urbano/2k.jpg",
-    "4k": "assets/pano/patio_urbano/4k.jpg"
+    "4k": "assets/pano/patio_urbano/4k.jpg",
+    "8k": "assets/pano/patio_urbano/8k.jpg"
    }
   },
   {
@@ -48,7 +49,8 @@
    "pano": {
     "1k": "assets/pano/aguas_danzantes/1k.jpg",
     "2k": "assets/pano/aguas_danzantes/2k.jpg",
-    "4k": "assets/pano/aguas_danzantes/4k.jpg"
+    "4k": "assets/pano/aguas_danzantes/4k.jpg",
+    "8k": "assets/pano/aguas_danzantes/8k.jpg"
    }
   },
   {
@@ -63,7 +65,8 @@
    "pano": {
     "1k": "assets/pano/bosque_lapachos/1k.jpg",
     "2k": "assets/pano/bosque_lapachos/2k.jpg",
-    "4k": "assets/pano/bosque_lapachos/4k.jpg"
+    "4k": "assets/pano/bosque_lapachos/4k.jpg",
+    "8k": "assets/pano/bosque_lapachos/8k.jpg"
    }
   },
   {
@@ -78,7 +81,8 @@
    "pano": {
     "1k": "assets/pano/paseo_escultorico/1k.jpg",
     "2k": "assets/pano/paseo_escultorico/2k.jpg",
-    "4k": "assets/pano/paseo_escultorico/4k.jpg"
+    "4k": "assets/pano/paseo_escultorico/4k.jpg",
+    "8k": "assets/pano/paseo_escultorico/8k.jpg"
    }
   },
   {
@@ -93,7 +97,8 @@
    "pano": {
     "1k": "assets/pano/anfiteatro_inundable/1k.jpg",
     "2k": "assets/pano/anfiteatro_inundable/2k.jpg",
-    "4k": "assets/pano/anfiteatro_inundable/4k.jpg"
+    "4k": "assets/pano/anfiteatro_inundable/4k.jpg",
+    "8k": "assets/pano/anfiteatro_inundable/8k.jpg"
    }
   },
   {
@@ -108,37 +113,40 @@
    "pano": {
     "1k": "assets/pano/estar_norte/1k.jpg",
     "2k": "assets/pano/estar_norte/2k.jpg",
-    "4k": "assets/pano/estar_norte/4k.jpg"
+    "4k": "assets/pano/estar_norte/4k.jpg",
+    "8k": "assets/pano/estar_norte/8k.jpg"
    }
   },
   {
    "id": "pabellon",
    "name": "Pabellón y Servicios",
-   "desc": "Pabellón y servicios: losas gruesas de hormigón en voladizo sobre volúmenes de piedra terracota (render 1).",
-   "x": 55.95,
-   "y": 22.0,
-   "eye": 1.75,
+   "desc": "Velas-cuerno perforadas que se cruzan sobre la orilla este, como en el render 1; a la derecha, el pabellón de losa gruesa sobre piedra terracota.",
+   "x": 69.94,
+   "y": -2.04,
+   "eye": 1.7,
    "level": "parque",
-   "heading": 3.1,
+   "heading": 345.8,
    "pano": {
     "1k": "assets/pano/pabellon/1k.jpg",
     "2k": "assets/pano/pabellon/2k.jpg",
-    "4k": "assets/pano/pabellon/4k.jpg"
+    "4k": "assets/pano/pabellon/4k.jpg",
+    "8k": "assets/pano/pabellon/8k.jpg"
    }
   },
   {
    "id": "murales",
    "name": "Murales Colectivos",
-   "desc": "Muro de murales colectivos sobre la calle, bajo una cubierta lineal.",
+   "desc": "Pabellón de murales: losa gruesa de hormigón en voladizo sobre volúmenes de piedra terracota, junto a la calle (render 1).",
    "x": 91.94,
    "y": 40.08,
    "eye": 1.7,
    "level": "parque",
-   "heading": 0.1,
+   "heading": 149.0,
    "pano": {
     "1k": "assets/pano/murales/1k.jpg",
     "2k": "assets/pano/murales/2k.jpg",
-    "4k": "assets/pano/murales/4k.jpg"
+    "4k": "assets/pano/murales/4k.jpg",
+    "8k": "assets/pano/murales/8k.jpg"
    }
   },
   {
@@ -153,7 +161,8 @@
    "pano": {
     "1k": "assets/pano/muelles/1k.jpg",
     "2k": "assets/pano/muelles/2k.jpg",
-    "4k": "assets/pano/muelles/4k.jpg"
+    "4k": "assets/pano/muelles/4k.jpg",
+    "8k": "assets/pano/muelles/8k.jpg"
    }
   },
   {
@@ -168,7 +177,8 @@
    "pano": {
     "1k": "assets/pano/circuito_panoramico/1k.jpg",
     "2k": "assets/pano/circuito_panoramico/2k.jpg",
-    "4k": "assets/pano/circuito_panoramico/4k.jpg"
+    "4k": "assets/pano/circuito_panoramico/4k.jpg",
+    "8k": "assets/pano/circuito_panoramico/8k.jpg"
    }
   },
   {
@@ -183,7 +193,8 @@
    "pano": {
     "1k": "assets/pano/mirador_camalotal/1k.jpg",
     "2k": "assets/pano/mirador_camalotal/2k.jpg",
-    "4k": "assets/pano/mirador_camalotal/4k.jpg"
+    "4k": "assets/pano/mirador_camalotal/4k.jpg",
+    "8k": "assets/pano/mirador_camalotal/8k.jpg"
    }
   },
   {
@@ -198,7 +209,8 @@
    "pano": {
     "1k": "assets/pano/mirador_escultorico/1k.jpg",
     "2k": "assets/pano/mirador_escultorico/2k.jpg",
-    "4k": "assets/pano/mirador_escultorico/4k.jpg"
+    "4k": "assets/pano/mirador_escultorico/4k.jpg",
+    "8k": "assets/pano/mirador_escultorico/8k.jpg"
    }
   },
   {
@@ -213,7 +225,8 @@
    "pano": {
     "1k": "assets/pano/esculturas_fabriciano/1k.jpg",
     "2k": "assets/pano/esculturas_fabriciano/2k.jpg",
-    "4k": "assets/pano/esculturas_fabriciano/4k.jpg"
+    "4k": "assets/pano/esculturas_fabriciano/4k.jpg",
+    "8k": "assets/pano/esculturas_fabriciano/8k.jpg"
    }
   },
   {
@@ -228,7 +241,8 @@
    "pano": {
     "1k": "assets/pano/san_expedito/1k.jpg",
     "2k": "assets/pano/san_expedito/2k.jpg",
-    "4k": "assets/pano/san_expedito/4k.jpg"
+    "4k": "assets/pano/san_expedito/4k.jpg",
+    "8k": "assets/pano/san_expedito/8k.jpg"
    }
   },
   {
@@ -243,7 +257,8 @@
    "pano": {
     "1k": "assets/pano/laguna_reflejos/1k.jpg",
     "2k": "assets/pano/laguna_reflejos/2k.jpg",
-    "4k": "assets/pano/laguna_reflejos/4k.jpg"
+    "4k": "assets/pano/laguna_reflejos/4k.jpg",
+    "8k": "assets/pano/laguna_reflejos/8k.jpg"
    }
   },
   {
@@ -258,7 +273,8 @@
    "pano": {
     "1k": "assets/pano/area_ecumenica/1k.jpg",
     "2k": "assets/pano/area_ecumenica/2k.jpg",
-    "4k": "assets/pano/area_ecumenica/4k.jpg"
+    "4k": "assets/pano/area_ecumenica/4k.jpg",
+    "8k": "assets/pano/area_ecumenica/8k.jpg"
    }
   },
   {
@@ -273,7 +289,8 @@
    "pano": {
     "1k": "assets/pano/paseo_artesanos/1k.jpg",
     "2k": "assets/pano/paseo_artesanos/2k.jpg",
-    "4k": "assets/pano/paseo_artesanos/4k.jpg"
+    "4k": "assets/pano/paseo_artesanos/4k.jpg",
+    "8k": "assets/pano/paseo_artesanos/8k.jpg"
    }
   },
   {
@@ -288,7 +305,8 @@
    "pano": {
     "1k": "assets/pano/area_picnics/1k.jpg",
     "2k": "assets/pano/area_picnics/2k.jpg",
-    "4k": "assets/pano/area_picnics/4k.jpg"
+    "4k": "assets/pano/area_picnics/4k.jpg",
+    "8k": "assets/pano/area_picnics/8k.jpg"
    }
   },
   {
@@ -303,7 +321,8 @@
    "pano": {
     "1k": "assets/pano/anfiteatro_todaro/1k.jpg",
     "2k": "assets/pano/anfiteatro_todaro/2k.jpg",
-    "4k": "assets/pano/anfiteatro_todaro/4k.jpg"
+    "4k": "assets/pano/anfiteatro_todaro/4k.jpg",
+    "8k": "assets/pano/anfiteatro_todaro/8k.jpg"
    }
   },
   {
@@ -318,7 +337,8 @@
    "pano": {
     "1k": "assets/pano/area_limnologica/1k.jpg",
     "2k": "assets/pano/area_limnologica/2k.jpg",
-    "4k": "assets/pano/area_limnologica/4k.jpg"
+    "4k": "assets/pano/area_limnologica/4k.jpg",
+    "8k": "assets/pano/area_limnologica/8k.jpg"
    }
   },
   {
@@ -333,7 +353,8 @@
    "pano": {
     "1k": "assets/pano/aula_abierta/1k.jpg",
     "2k": "assets/pano/aula_abierta/2k.jpg",
-    "4k": "assets/pano/aula_abierta/4k.jpg"
+    "4k": "assets/pano/aula_abierta/4k.jpg",
+    "8k": "assets/pano/aula_abierta/8k.jpg"
    }
   }
  ],

@@ -68,11 +68,11 @@
  {
   "id": "pabellon",
   "name": "Pabellón y Servicios",
-  "x": 55.95,
-  "y": 22.0,
-  "ground": 0.1,
-  "eye": 1.75,
-  "cls": 6,
+  "x": 69.94,
+  "y": -2.04,
+  "ground": 0.05,
+  "eye": 1.7,
+  "cls": 5,
   "bridge": false,
   "moved": 0.1
  },

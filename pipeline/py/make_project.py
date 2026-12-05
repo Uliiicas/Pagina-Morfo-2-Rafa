@@ -7,7 +7,7 @@ P = json.load(open(f'{GEN}/points.json'))
 T = json.load(open(f'{GEN}/plan_T.json'))
 LOOK = {
  'patio_urbano': (30, 250), 'aguas_danzantes': (70, 178), 'bosque_lapachos': (0, 60), 'paseo_escultorico': (-30, 99),
- 'anfiteatro_inundable': (-38, 44), 'estar_norte': (20, 40), 'pabellon': (58, 60), 'murales': (92, 70), 'muelles': (0, -20),
+ 'anfiteatro_inundable': (-38, 44), 'estar_norte': (20, 40), 'pabellon': (58, 45), 'murales': (98, 30), 'muelles': (0, -20),
  'circuito_panoramico': (-25, -130), 'mirador_camalotal': (0, -60), 'mirador_escultorico': (0, 0),
  'esculturas_fabriciano': (-28, -128), 'san_expedito': (-10, -225), 'laguna_reflejos': (-60, -250),
  'area_ecumenica': (-15, -300), 'paseo_artesanos': (-70, -352), 'area_picnics': (-70, -352),
@@ -19,8 +19,8 @@ DESC = {
  'paseo_escultorico': 'Esculturas sobre pedestales en el borde de agua, a lo largo de la cinta.',
  'anfiteatro_inundable': 'Gradas que descienden al agua (+0,10 / ±0,00 / −0,30 / −0,60) frente al Escenario Flotante «El Camalote».',
  'estar_norte': 'Plaza de estar entre el pabellón y el bosque de lapachos.',
- 'pabellon': 'Pabellón y servicios: losas gruesas de hormigón en voladizo sobre volúmenes de piedra terracota (render 1).',
- 'murales': 'Muro de murales colectivos sobre la calle, bajo una cubierta lineal.',
+ 'pabellon': 'Velas-cuerno perforadas que se cruzan sobre la orilla este, como en el render 1; a la derecha, el pabellón de losa gruesa sobre piedra terracota.',
+ 'murales': 'Pabellón de murales: losa gruesa de hormigón en voladizo sobre volúmenes de piedra terracota, junto a la calle (render 1).',
  'muelles': 'Muelles sobre la Laguna del Cincel y la Escena.',
  'circuito_panoramico': 'La cinta cruza la laguna como pasarela a +0,50.',
  'mirador_camalotal': 'Muelle-mirador hacia el interior de la laguna (+0,20).',
@@ -39,7 +39,7 @@ for p in P:
     lx, ly = LOOK.get(p['id'], (p['x'], p['y'] + 10))
     h = (math.degrees(math.atan2(lx - p['x'], ly - p['y'])) + 360) % 360
     pano = {}
-    for res in ('1k', '2k', '4k'):
+    for res in ('1k', '2k', '4k', '8k'):
         f = f"assets/pano/{p['id']}/{res}.jpg"
         if os.path.exists(os.path.join(SITE, f)): pano[res] = f
     pts.append(dict(id=p['id'], name=p['name'], desc=DESC.get(p['id'], ''), x=p['x'], y=p['y'], eye=p['eye'],
