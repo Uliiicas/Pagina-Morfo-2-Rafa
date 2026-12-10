@@ -35,9 +35,9 @@ class App {
       onPlace: (p) => this.goToPlace(p),
     });
     this.map.hide = [this.walk.cursor, this.walk.bad, this.aerial.marker];
-    prog(0.92, 'Dibujando el plano…');
+    prog(0.92, 'Cargando el plano…');
     await new Promise((r) => setTimeout(r, 30));
-    this.map.build();
+    await this.map.build();
 
     this._hud();
     this._places();
@@ -153,8 +153,13 @@ class App {
   }
 
   goToXZ(x, z) {
-    const g = this.walk.findGround(x, z, 4, 30) ?? this.walk.findGround(x, z);
-    if (g === null) { this.toast('Ahí no se puede pisar (agua o vacío)'); return; }
+    let g = this.walk.findGround(x, z, 4, 30) ?? this.walk.findGround(x, z);
+    if (g === null) {
+      // agua o vacío: ir al punto pisable más cercano
+      const p = { x, z }; this._snapPlace(p);
+      if (p.x === x && p.z === z) { this.toast('Ahí no se puede pisar'); return; }
+      x = p.x; z = p.z; g = p.y; this.toast('Te llevo a la orilla más cercana');
+    }
     const dest = new THREE.Vector3(x, g, z);
     if (this.mode === 'aerial') this.goToPlace({ x, y: g, z, heading: this.walk.heading, name: 'A pie' });
     else this._flyWalk(dest, this.walk.heading);

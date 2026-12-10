@@ -17,13 +17,22 @@
   "skyColor": "#cfe0ff"
  },
  "map": {
-  "region": {
-   "x0": -440,
-   "x1": 500,
-   "z0": -210,
-   "z1": 190
+  "image": "assets/plan/planimetria.webp",
+  "width": 1639,
+  "height": 3716,
+  "affine": {
+   "px": [
+    -0.14426,
+    4.175288,
+    565.468274
+   ],
+   "py": [
+    -3.713879,
+    -0.206691,
+    2000.132533
+   ]
   },
-  "pxPerMeter": 2
+  "note": "Planimetría del panel; px = a·X + b·Z + c en coordenadas del GLB (alineado por los espejos de agua)"
  },
  "materials": {
   "Glass_Sky Reflection_01": {
@@ -66,6 +75,19 @@
    "texture": "square_concrete_pavers",
    "scale": 2.0,
    "note": "Veredas"
+  },
+  "Hierba - Marrón": {
+   "under": true,
+   "note": "Césped / terreno base"
+  },
+  "Hierba - Marrón #2": {
+   "under": true
+  },
+  "[Asphalt New]": {
+   "under": true
+  },
+  "Soil_03_1K": {
+   "under": true
   }
  },
  "places": [

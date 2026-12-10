@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.1 — Cámara fluida, mapa de la lámina y arreglos
+
+Pedido de Ulises sobre la v1.0: se veía mal y tenía errores, la cámara se movía tosca y faltaba el mapa para trasladarse rápido.
+
+**Cámara**
+- Al mirar en 360°, la vista sigue al dedo o al mouse con suavizado. Al soltar, sigue girando con inercia y frena sola, como en Street View.
+- El zoom (rueda o pellizco) es progresivo, sin saltos.
+- Al caminar con teclado, el arranque y el frenado son suaves.
+
+**Mapa**
+- Vuelve la **planimetría de la lámina** como mapa, alineada con el modelo, con la posición y el cono de visión en vivo.
+- Un clic en cualquier punto del mapa te lleva volando hasta ahí. Si tocás el agua, te deja en la orilla más cercana. Los 21 lugares también están marcados en el mapa.
+- El mapa es más grande y arranca encuadrado sobre el parque.
+
+**Errores corregidos**
+- Parpadeo de superficies superpuestas a la distancia (césped, veredas y calles del modelo de SketchUp, que están casi en el mismo plano). Ahora se usa un búfer de profundidad invertido y el césped y las calles ceden ante los solados.
+- Doble clic en el agua desde la vista aérea: antes no hacía nada; ahora baja en la orilla.
+
+**Fluidez**
+- La sombra del sol se recalcula solo cuando cambia la zona, no en cada cuadro.
+- La resolución se adapta sola: si la placa no llega a ~45 cuadros por segundo baja un poco, y vuelve a subir cuando sobra.
+
 ## v1.0 — Recorrido 3D en tiempo real desde BASE MORFO 2.glb
 
 Pedido de Ulises: rehacer todo tomando el modelo `BASE MORFO 2.glb` como única referencia, exacto a lo que se ve en el archivo, con los mismos materiales de antes.

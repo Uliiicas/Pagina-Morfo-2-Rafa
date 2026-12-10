@@ -14,43 +14,28 @@ export class Minimap {
     this._events();
   }
 
-  // Render cenital ortográfico. Norte (+X del modelo) hacia arriba, este (+Z) a la derecha.
-  build() {
-    const R = this.cfg.region; // {x0,x1,z0,z1} en metros
-    const ppm = this.cfg.pxPerMeter ?? 2;
-    const W = Math.round((R.z1 - R.z0) * ppm), H = Math.round((R.x1 - R.x0) * ppm);
-    const cam = new THREE.OrthographicCamera(-(R.z1 - R.z0) / 2, (R.z1 - R.z0) / 2, (R.x1 - R.x0) / 2, -(R.x1 - R.x0) / 2, 1, 2000);
-    cam.position.set((R.x0 + R.x1) / 2, 900, (R.z0 + R.z1) / 2);
-    cam.up.set(1, 0, 0); cam.lookAt((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2);
-    const r = this.v.renderer;
-    const max = Math.min(r.capabilities.maxTextureSize, 4096);
-    const k = Math.min(1, max / Math.max(W, H));
-    const w = Math.round(W * k), h = Math.round(H * k);
-    // se dibuja en el lienzo principal (con el mismo tono y color que la vista) y se copia de inmediato
-    const fog = this.v.scene.fog; this.v.scene.fog = null;
-    const sky = this.v.sky.visible; this.v.sky.visible = false;
-    const bg = this.v.scene.background; this.v.scene.background = new THREE.Color('#d9d4c4');
-    const vis = (this.hide || []).map((o) => [o, o.visible]); vis.forEach(([o]) => { o.visible = false; });
-    const sh = { ...this.v.sun.shadow.camera }; const half = this.v.shadowHalf;
-    this.v.setShadowExtent(Math.max(R.x1 - R.x0, R.z1 - R.z0) / 2 + 20);
-    this.v.updateShadow(new THREE.Vector3((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2));
-    const pr = r.getPixelRatio(); const size = r.getSize(new THREE.Vector2());
-    r.setPixelRatio(1); r.setSize(w, h, false);
-    r.render(this.v.scene, cam);
-    this.canvas.width = w; this.canvas.height = h;
-    this.canvas.getContext('2d').drawImage(r.domElement, 0, 0, w, h);
-    r.setPixelRatio(pr); r.setSize(size.x, size.y, false);
-    vis.forEach(([o, v]) => { o.visible = v; });
-    this.v.scene.fog = fog; this.v.sky.visible = sky; this.v.scene.background = bg; this.v.setShadowExtent(half);
-    this.W = w; this.H = h; this.ppm = ppm * k;
+  // Planimetría de la lámina, alineada con el GLB (afín calculada con los espejos de agua).
+  async build() {
+    const A = this.cfg.affine;
+    this.A = A;
+    const det = A.px[0] * A.py[1] - A.px[1] * A.py[0];
+    this.Ai = { det };
+    const img = new Image(); img.decoding = 'async'; img.src = this.cfg.image; img.className = 'map-img';
+    await img.decode().catch(() => new Promise((r) => { img.onload = r; img.onerror = r; }));
+    this.canvas.replaceWith(img); this.canvas = img;
+    const w = this.cfg.width, h = this.cfg.height;
+    this.W = w; this.H = h;
+    img.style.width = w + 'px'; img.style.height = h + 'px';
     this.overlay.setAttribute('viewBox', `0 0 ${w} ${h}`); this.overlay.setAttribute('width', w); this.overlay.setAttribute('height', h);
-    this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     this._drawPlaces();
     this.fit();
   }
 
-  w2p(x, z) { const R = this.cfg.region; return [(z - R.z0) * this.ppm, (R.x1 - x) * this.ppm]; }
-  p2w(u, v) { const R = this.cfg.region; return [R.x1 - v / this.ppm, R.z0 + u / this.ppm]; }
+  w2p(x, z) { const A = this.A; return [A.px[0] * x + A.px[1] * z + A.px[2], A.py[0] * x + A.py[1] * z + A.py[2]]; }
+  p2w(u, v) {
+    const A = this.A; const du = u - A.px[2], dv = v - A.py[2]; const d = this.Ai.det;
+    return [(A.py[1] * du - A.px[1] * dv) / d, (-A.py[0] * du + A.px[0] * dv) / d];
+  }
 
   _drawPlaces() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -59,13 +44,13 @@ export class Minimap {
     for (const p of this.cfg.places) {
       const [u, v] = this.w2p(p.x, p.z);
       const g = document.createElementNS(ns, 'g'); g.classList.add('map-pt'); g.setAttribute('transform', `translate(${u},${v})`);
-      g.innerHTML = `<circle r="7" class="pt-halo"/><circle r="4.2" class="pt-dot"/><title>${p.name}</title>`;
+      g.innerHTML = `<circle r="10" class="pt-halo"/><circle r="6.5" class="pt-dot"/><title>${p.name}</title>`;
       g.addEventListener('click', (e) => { e.stopPropagation(); this.onPlace(p); });
       gp.append(g);
     }
     this.overlay.append(gp);
     const me = this.me = document.createElementNS(ns, 'g'); me.classList.add('map-me');
-    me.innerHTML = '<path class="me-cone" d="M0 0 L-26 -46 A53 53 0 0 1 26 -46 Z"/><circle r="8" class="me-halo"/><circle r="5.5" class="me-dot"/>';
+    me.innerHTML = '<path class="me-cone" d=""/><circle r="18" class="me-halo"/><circle r="11" class="me-dot"/>';
     this.overlay.append(me);
   }
 
@@ -74,13 +59,14 @@ export class Minimap {
     if (!this.me) return;
     const [u, v] = this.w2p(pos.x, pos.z);
     const s = 1 / this.zoom;
-    this.me.setAttribute('transform', `translate(${u},${v}) scale(${Math.max(s, 0.35)})`);
+    this.me.setAttribute('transform', `translate(${u},${v}) scale(${s * 0.55})`);
     const cone = this.me.querySelector('.me-cone');
-    const half = Math.min(fov ?? 70, 120) / 2 * Math.PI / 180; const L = 40;
-    const a = (heading) * Math.PI / 180;
+    const half = Math.min(fov ?? 70, 120) / 2 * Math.PI / 180; const L = 110;
+    const hr = heading * Math.PI / 180; const A = this.A;
+    const du = A.px[0] * Math.cos(hr) + A.px[1] * Math.sin(hr), dv = A.py[0] * Math.cos(hr) + A.py[1] * Math.sin(hr);
+    const a = Math.atan2(du, -dv);
     const p1 = [Math.sin(a - half) * L, -Math.cos(a - half) * L], p2 = [Math.sin(a + half) * L, -Math.cos(a + half) * L];
     cone.setAttribute('d', `M0 0 L${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${L} ${L} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} Z`);
-    this.overlay.style.setProperty('--inv', 1 / this.zoom);
     if (this.follow) this.center(u, v);
   }
 
@@ -91,13 +77,17 @@ export class Minimap {
   }
   fit() {
     const r = this.vp.getBoundingClientRect(); if (!r.width) return;
-    this.zoom = Math.min(r.width / this.W, r.height / this.H) * 0.98;
-    this.tx = (r.width - this.W * this.zoom) / 2; this.ty = (r.height - this.H * this.zoom) / 2; this._apply(true);
+    // encuadre: el parque (todos los lugares) con margen
+    let u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9;
+    for (const p of this.cfg.places) { const [u, v] = this.w2p(p.x, p.z); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const m = 120; u0 -= m; v0 -= m; u1 += m; v1 += m;
+    this.zoom = Math.min(r.width / (u1 - u0), r.height / (v1 - v0));
+    this.tx = r.width / 2 - (u0 + u1) / 2 * this.zoom; this.ty = r.height / 2 - (v0 + v1) / 2 * this.zoom; this._apply(true);
   }
   center(u, v) { const r = this.vp.getBoundingClientRect(); this.tx = r.width / 2 - u * this.zoom; this.ty = r.height / 2 - v * this.zoom; this._apply(false); }
   zoomBy(f, cx, cy) {
     const r = this.vp.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2;
-    const nz = THREE.MathUtils.clamp(this.zoom * f, 0.1, 8);
+    const nz = THREE.MathUtils.clamp(this.zoom * f, 0.05, 3);
     this.tx = cx - (cx - this.tx) * nz / this.zoom; this.ty = cy - (cy - this.ty) * nz / this.zoom; this.zoom = nz; this._apply(false);
   }
 

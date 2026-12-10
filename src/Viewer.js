@@ -20,7 +20,13 @@ export class Viewer {
     const mobile = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
     this.quality = q.get('q') || (mobile ? 'low' : 'high');
 
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
+    // profundidad invertida: elimina el "parpadeo" (z-fighting) entre superficies cercanas a distancia.
+    // Si el navegador no la soporta, se usa profundidad logarítmica.
+    const opts = { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot'), reversedDepthBuffer: true };
+    let r = new THREE.WebGLRenderer(opts);
+    if (!r.capabilities.reversedDepthBuffer) { r.dispose(); r = new THREE.WebGLRenderer({ ...opts, reversedDepthBuffer: false, logarithmicDepthBuffer: true }); }
+    this.renderer = r;
+    this.depthMode = r.capabilities.reversedDepthBuffer ? 'reversed' : 'log';
     r.setPixelRatio(Math.min(devicePixelRatio, this.quality === 'low' ? 1.5 : 2));
     r.setSize(container.clientWidth, container.clientHeight);
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -28,6 +34,8 @@ export class Viewer {
     r.toneMappingExposure = cfg.light?.exposure ?? 0.95;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false;   // la sombra se recalcula sólo cuando cambia la zona (ver updateShadow)
+    this.basePR = r.getPixelRatio(); this.pr = this.basePR; this.fixedPR = q.has('shot'); this._fpsT = 0; this._fpsN = 0;
     container.appendChild(r.domElement);
     r.domElement.className = 'gl';
 
@@ -97,15 +105,20 @@ export class Viewer {
     const c = this.sun.shadow.camera;
     c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = 1; c.far = 1400;
     c.updateProjectionMatrix();
-    this.shadowHalf = half;
+    this.shadowHalf = half; this.renderer.shadowMap.needsUpdate = true;
   }
 
   // la sombra sigue al punto de interés, encajada a la grilla de texels para que no "titile"
   updateShadow(focus) {
     const texel = (this.shadowHalf * 2) / this.sun.shadow.mapSize.x;
-    const f = new THREE.Vector3(Math.round(focus.x / texel) * texel, 0, Math.round(focus.z / texel) * texel);
+    const step = Math.max(texel, this.shadowHalf / 12);   // moverse unos metros no obliga a rehacer la sombra
+    const f = new THREE.Vector3(Math.round(focus.x / step) * step, 0, Math.round(focus.z / step) * step);
+    if (this._shF && this._shF.equals(f) && this._shH === this.shadowHalf) return;
+    this._shF = f.clone(); this._shH = this.shadowHalf;
     this.sun.target.position.copy(f);
     this.sun.position.copy(f).addScaledVector(this.sunDir, 600);
+    this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld();
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   // ------------------------------------------------------------------------------------ modelo
@@ -148,6 +161,9 @@ export class Viewer {
       }
       if (spec?.color && !spec.texture) { mat.color.set(spec.color); if (mat.map && spec.dropMap) mat.map = null; }
       if (spec?.roughness !== undefined && !spec.texture) mat.roughness = spec.roughness;
+      // superficies "de base" (césped, calles): ceden ante solados y bordes coplanares → sin parpadeo
+      if (spec?.under) for (const m of [mat, o.material]) { m.polygonOffset = true; m.polygonOffsetFactor = 1.5; m.polygonOffsetUnits = 2; }
+      if (spec?.over) for (const m of [mat, o.material]) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
       // sombras: todo recibe; proyectan los elementos con volumen
       o.receiveShadow = !o.userData.water;
       box.setFromObject(o);
@@ -198,5 +214,13 @@ export class Viewer {
     for (const w of this.waterMats) w.userData.water.wTime.value = t;
     for (const f of this.onFrame) f(dt, t);
     this.renderer.render(this.scene, this.camera);
+    // resolución adaptativa: si la placa no llega a ~45 fps, baja la resolución; si sobra, la sube
+    this._fpsT += dt; this._fpsN++;
+    if (this._fpsT > 1.5 && !this.fixedPR) {
+      const fps = this._fpsN / this._fpsT; this._fpsT = 0; this._fpsN = 0;
+      let pr = this.pr;
+      if (fps < 42) pr = Math.max(0.6, pr - 0.15); else if (fps > 58 && pr < this.basePR) pr = Math.min(this.basePR, pr + 0.1);
+      if (pr !== this.pr) { this.pr = pr; this.renderer.setPixelRatio(pr); this.resize(); }
+    }
   }
 }
