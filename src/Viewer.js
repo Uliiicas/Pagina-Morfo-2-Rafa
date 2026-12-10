@@ -24,7 +24,7 @@ export class Viewer {
     // Si el navegador no la soporta, se usa profundidad logarítmica.
     const opts = { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot'), reversedDepthBuffer: true };
     let r = new THREE.WebGLRenderer(opts);
-    if (!r.capabilities.reversedDepthBuffer) { r.dispose(); r = new THREE.WebGLRenderer({ ...opts, reversedDepthBuffer: false, logarithmicDepthBuffer: true }); }
+    if (!r.capabilities.reversedDepthBuffer) { r.forceContextLoss(); r.dispose(); r = new THREE.WebGLRenderer({ ...opts, reversedDepthBuffer: false, logarithmicDepthBuffer: true }); }
     this.renderer = r;
     this.depthMode = r.capabilities.reversedDepthBuffer ? 'reversed' : 'log';
     r.setPixelRatio(Math.min(devicePixelRatio, this.quality === 'low' ? 1.5 : 2));
@@ -37,6 +37,7 @@ export class Viewer {
     r.shadowMap.autoUpdate = false;   // la sombra se recalcula sólo cuando cambia la zona (ver updateShadow)
     this.basePR = r.getPixelRatio(); this.pr = this.basePR; this.fixedPR = q.has('shot'); this._fpsT = 0; this._fpsN = 0;
     container.appendChild(r.domElement);
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onContextLost?.(); });
     r.domElement.className = 'gl';
 
     this.scene = new THREE.Scene();
@@ -156,7 +157,7 @@ export class Viewer {
         let w = this.overrides.get(name); if (!w) { w = makeWater(mat); this.overrides.set(name, w); this.waterMats.push(w); }
         o.material = w; o.userData.water = true; this.waterMeshes.add(o);
       } else if (spec?.texture && this.quality !== 'flat') {
-        let t = this.overrides.get(name); if (!t) { t = makeTriplanar(mat, spec, { aniso }); this.overrides.set(name, t); }
+        let t = this.overrides.get(name); if (!t) { t = makeTriplanar(mat, spec, { aniso, suffix: this.quality === 'low' ? '_1k' : '' }); this.overrides.set(name, t); }
         o.userData.override = t; o.material = t;
       }
       if (spec?.color && !spec.texture) { mat.color.set(spec.color); if (mat.map && spec.dropMap) mat.map = null; }

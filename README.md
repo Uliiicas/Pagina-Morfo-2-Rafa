@@ -48,7 +48,7 @@ npm install
 npm run build     # src/ → js/app.js
 npm run dev       # recompila al guardar
 # volver a generar el modelo optimizado desde el original:
-node pipeline/optimize_glb.mjs "BASE MORFO 2.glb" assets/model/morfo2.glb 690 380 0.003
+node pipeline/optimize_glb.mjs "BASE MORFO 2.glb" assets/model/morfo2.glb 690 380 0.003   # LEVEL=high por defecto
 ```
 
 Ver `CHANGELOG.md` para el detalle de cada versión.
