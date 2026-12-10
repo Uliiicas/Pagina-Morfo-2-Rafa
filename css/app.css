@@ -70,7 +70,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .mat-label { position: absolute; top: calc(68px + var(--safe-t)); right: var(--gap); font-size: 11px; color: var(--muted); letter-spacing: .04em; text-shadow: 0 1px 3px rgba(0,0,0,.8); pointer-events: none; }
 
 /* ---------------------------------------------------------------- plano */
-.map { position: absolute; left: var(--gap); bottom: calc(var(--gap) + var(--safe-b)); width: 270px; height: 430px;
+.map { position: absolute; left: var(--gap); bottom: calc(var(--gap) + var(--safe-b)); width: 300px; height: 480px;
   display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; background: var(--glass-strong);
   border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 12px 40px rgba(0,0,0,.35); transition: width .35s ease, height .35s ease, opacity .3s, transform .35s; }

@@ -15,7 +15,11 @@ export class Walk {
     this.radius = 0.35;         // "cuerpo" para chocar con paredes
     this.speed = 1.6;           // m/s caminando (×2,6 con Shift)
     this.pos = new THREE.Vector3();   // pies
-    this.heading = 0; this.pitch = 0; this.fov = 72;
+    // orientación real (suavizada) y orientación objetivo (lo que pide el usuario)
+    this._h = 0; this._p = 0; this._f = 72; this.hT = 0; this.pT = 0; this.fT = 72;
+    this.vh = 0; this.vp = 0;        // inercia al soltar (grados/s)
+    this.vel = new THREE.Vector2();  // velocidad de marcha suavizada (m/s)
+    this.dragging = false;
     this.target = null;         // destino de un clic
     this.keys = new Set();
     this.enabled = false;
@@ -24,13 +28,18 @@ export class Walk {
     this._events();
   }
 
+  // escribir heading/pitch/fov desde afuera = salto inmediato (sin suavizado)
+  get heading() { return this._h; } set heading(v) { this._h = this.hT = v; this.vh = 0; }
+  get pitch() { return this._p; } set pitch(v) { this._p = this.pT = v; this.vp = 0; }
+  get fov() { return this._f; } set fov(v) { this._f = this.fT = v; }
+
   // -------------------------------------------------------------------------------- cámara
-  get dir() { const h = this.heading * DEG; return tmp.set(Math.cos(h), 0, Math.sin(h)); }
+  get dir() { const h = this._h * DEG; return tmp.set(Math.cos(h), 0, Math.sin(h)); }
   applyCamera() {
     const c = this.v.camera;
     c.position.set(this.pos.x, this.pos.y + this.eye, this.pos.z);
-    c.rotation.set(this.pitch * DEG, -(this.heading + 90) * DEG, 0, 'YXZ');
-    if (c.fov !== this.fov) { c.fov = this.fov; c.updateProjectionMatrix(); }
+    c.rotation.set(this._p * DEG, -(this._h + 90) * DEG, 0, 'YXZ');
+    if (Math.abs(c.fov - this._f) > 1e-3) { c.fov = this._f; c.updateProjectionMatrix(); }
   }
 
   place(x, z, heading, y) {
@@ -85,8 +94,8 @@ export class Walk {
       if (!this.enabled) return;
       el.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, h: this.heading, p: this.pitch, moved: 0, t: performance.now(), btn: e.button };
-      else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: this.fov }; drag = null; }
+      if (pointers.size === 1) { drag = { x: e.clientX, y: e.clientY, h: this.hT, p: this.pT, moved: 0, t: performance.now(), btn: e.button, hist: [] }; this.vh = this.vp = 0; }
+      else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: this.fT }; drag = null; this.dragging = false; }
     });
     el.addEventListener('pointermove', (e) => {
       if (!this.enabled) return;
@@ -100,9 +109,12 @@ export class Walk {
         drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
         if (drag.moved > 4) {
           // "agarrar el paisaje": el punto bajo el dedo acompaña al puntero (como Street View)
-          const k = this.fov / el.clientHeight;
-          this.heading = drag.h - dx * k;
-          this.pitch = THREE.MathUtils.clamp(drag.p + dy * k, -85, 85);
+          const k = this._f / el.clientHeight;
+          this.hT = drag.h - dx * k;
+          this.pT = THREE.MathUtils.clamp(drag.p + dy * k, -85, 85);
+          this.dragging = true;
+          const now = performance.now(); drag.hist.push([now, this.hT, this.pT]);
+          while (drag.hist.length > 2 && now - drag.hist[0][0] > 90) drag.hist.shift();
           el.classList.add('grabbing'); this.cursor.visible = false; this.bad.visible = false;
           this.target = null;
           return;
@@ -116,11 +128,17 @@ export class Walk {
       el.classList.remove('grabbing');
       if (pointers.size < 2) pinch = null;
       if (drag && drag.moved <= 4 && pointers.size === 0 && e.type === 'pointerup' && drag.btn === 0) this.clickTo(ndc(e));
+      // inercia: velocidad de los últimos ~90 ms del arrastre
+      if (drag && drag.hist.length > 1 && pointers.size === 0) {
+        const a = drag.hist[0], b = drag.hist[drag.hist.length - 1]; const dt = (b[0] - a[0]) / 1000;
+        if (dt > 0.008 && performance.now() - b[0] < 60) { this.vh = THREE.MathUtils.clamp((b[1] - a[1]) / dt, -400, 400); this.vp = THREE.MathUtils.clamp((b[2] - a[2]) / dt, -300, 300); }
+      }
+      if (pointers.size === 0) this.dragging = false;
       if (pointers.size === 0) drag = null;
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('pointerleave', () => { this.cursor.visible = false; this.bad.visible = false; });
-    el.addEventListener('wheel', (e) => { if (!this.enabled) return; e.preventDefault(); this.setFov(this.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    el.addEventListener('wheel', (e) => { if (!this.enabled) return; e.preventDefault(); this.setFov(this.fT * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     el.addEventListener('dblclick', (e) => { if (!this.enabled) return; e.preventDefault(); });
     addEventListener('keydown', (e) => {
       if (!this.enabled || e.target.closest('input,textarea,select')) return;
@@ -131,7 +149,7 @@ export class Walk {
     addEventListener('blur', () => this.keys.clear());
   }
 
-  setFov(f) { this.fov = THREE.MathUtils.clamp(f, 20, 95); }
+  setFov(f) { this.fT = THREE.MathUtils.clamp(f, 20, 95); }
 
   clickTo(p) {
     const h = this.v.hitScreen(p);
@@ -190,14 +208,20 @@ export class Walk {
     const K = this.keys;
     // giro con flechas laterales
     const turn = (K.has('arrowleft') || K.has('q') ? -1 : 0) + (K.has('arrowright') || K.has('e') ? 1 : 0);
-    this.heading += turn * 75 * dt;
+    this.hT += turn * 80 * dt;
     const fwd = (K.has('w') || K.has('arrowup') ? 1 : 0) - (K.has('s') || K.has('arrowdown') ? 1 : 0);
     const side = (K.has('d') ? 1 : 0) - (K.has('a') ? 1 : 0);
     const run = K.has('shift') ? 2.6 : 1;
+    // marcha con aceleración y frenado suaves
+    let want = new THREE.Vector2();
     if (fwd || side) {
-      const h = this.heading * DEG; const sp = this.speed * run * dt;
-      const vx = (Math.cos(h) * fwd - Math.sin(h) * side), vz = (Math.sin(h) * fwd + Math.cos(h) * side);
-      const l = Math.hypot(vx, vz); this._move(vx / l * sp, vz / l * sp);
+      const h = this._h * DEG;
+      want.set(Math.cos(h) * fwd - Math.sin(h) * side, Math.sin(h) * fwd + Math.cos(h) * side).normalize().multiplyScalar(this.speed * run);
+    }
+    this.vel.lerp(want, 1 - Math.exp(-dt * 9));
+    if (this.vel.lengthSq() > 1e-4) {
+      const m = this._move(this.vel.x * dt, this.vel.y * dt);
+      if (m === 0 && !(fwd || side)) this.vel.set(0, 0);
     } else if (this.target) {
       const dx = this.target.x - this.pos.x, dz = this.target.z - this.pos.z; const dist = Math.hypot(dx, dz);
       if (dist < 0.08) { this.target = null; }
@@ -218,6 +242,14 @@ export class Walk {
       this.vy += 9.8 * dt; const ny = this.pos.y - Math.max(this.vy * dt, 2.5 * dt);
       if (ny <= this._fallTo) { this.pos.y = this._fallTo; this._fallTo = null; this.vy = 0; } else this.pos.y = ny;
     } else this.vy = 0;
+    // inercia del giro y suavizado de la orientación
+    if (!this.dragging && (Math.abs(this.vh) > 0.5 || Math.abs(this.vp) > 0.5)) {
+      this.hT += this.vh * dt; this.pT = THREE.MathUtils.clamp(this.pT + this.vp * dt, -85, 85);
+      const decay = Math.exp(-dt * 4.5); this.vh *= decay; this.vp *= decay;
+    }
+    const k = 1 - Math.exp(-dt * (this.dragging ? 22 : 14));
+    this._h += (this.hT - this._h) * k; this._p += (this.pT - this._p) * k;
+    this._f += (this.fT - this._f) * (1 - Math.exp(-dt * 12));
     this.applyCamera();
   }
 }
