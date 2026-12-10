@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.0 — Recorrido 3D en tiempo real desde BASE MORFO 2.glb
+
+Pedido de Ulises: rehacer todo tomando el modelo `BASE MORFO 2.glb` como única referencia, exacto a lo que se ve en el archivo, con los mismos materiales de antes.
+
+**Cambio de base**
+- Se reemplazan los panoramas 360° renderizados (v0.1–v0.5, reconstrucción aproximada desde DWG, PSD y PDF) por el **modelo 3D real del proyecto, navegable en tiempo real**. Lo que se ve es la geometría del GLB: no se agregó, quitó ni reinterpretó nada.
+- El GLB (159 MB, 1,9 M triángulos) se optimiza para la web a 33 MB: tolerancia de forma de 3 mm, solo un traslado al origen, sin escala ni giro. Detalle en `docs/MODELO.md`.
+
+**Cómo se recorre**
+- **A pie, como en Street View.** Arrastrar para mirar y clic en el piso para caminar hasta ahí, con un disco que marca el destino. También W A S D o flechas, y Shift para ir más rápido. La cámara mantiene la altura de ojos (1,65 m), sube rampas y escalones y no atraviesa paredes ni el agua.
+- **Vista aérea, como en Google Maps.** Arrastrar para desplazarse, clic derecho o dos dedos para girar e inclinar, y rueda para acercarse al puntero. Con doble clic o «Caminar aquí» se baja a caminar. Una figura naranja marca dónde quedó el recorrido a pie.
+- **Plano** cenital generado a partir del mismo GLB, con el norte arriba: posición, cono de visión, lugares, y clic o toque para ir a cualquier punto.
+- **21 lugares** con los nombres de la lámina, ubicados sobre el GLB alineando los espejos de agua del panel con los del modelo. Se pasa de uno a otro con un vuelo animado.
+- La URL guarda la posición y la orientación para compartir una vista exacta.
+
+**Materiales**
+- Se mantienen las texturas fotográficas de la v0.5, aplicadas sobre el GLB a escala real: `concrete_wall_008` en velas, cáscaras, losas y cinta; `red_plaster_weathered` en la terracota; `patterned_concrete_pavers` en los senderos del parque y `square_concrete_pavers` en las veredas.
+- El agua tiene reflejos del cielo y ondas animadas. El resto conserva los materiales del GLB.
+- Con el botón de materiales (o la tecla T) se ven los materiales originales del archivo.
+- Se mantiene la luz de tarde, con sombras en tiempo real.
+
+**Lo que falta en el GLB** (se ve tal cual)
+- El espejo de agua del Patio Urbano es un hueco en el modelo.
+- Los árboles no tienen material, por eso se ven blancos.
+
 ## v0.5 — Cubiertas fieles, texturas fotográficas y 8K
 
 Pedido de Ulises sobre la v0.4: los techos no se parecían a los renders, todo se veía borroso y las texturas no tenían calidad.

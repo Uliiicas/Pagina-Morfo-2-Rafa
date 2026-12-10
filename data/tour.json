@@ -1,0 +1,242 @@
+{
+ "version": "1.0",
+ "title": "Parque Urbano Apyra'y",
+ "model": {
+  "url": "assets/model/morfo2.glb",
+  "bytes": 32708992
+ },
+ "light": {
+  "sunElevation": 32,
+  "sunAzimuth": 305,
+  "sunIntensity": 2.4,
+  "exposure": 0.5,
+  "envIntensity": 0.45,
+  "hemiIntensity": 0.8,
+  "fog": "#c9d6e0",
+  "groundColor": "#a8977a",
+  "skyColor": "#cfe0ff"
+ },
+ "map": {
+  "region": {
+   "x0": -440,
+   "x1": 500,
+   "z0": -210,
+   "z1": 190
+  },
+  "pxPerMeter": 2
+ },
+ "materials": {
+  "Glass_Sky Reflection_01": {
+   "water": true,
+   "note": "Espejos de agua de las lagunas"
+  },
+  "Concrete 01": {
+   "texture": "concrete_wall_008",
+   "scale": 3.2,
+   "note": "Velas, cáscaras y losas de hormigón"
+  },
+  "Concrete_06_1K": {
+   "texture": "concrete_wall_008",
+   "scale": 3.2,
+   "note": "Losa del pabellón (extremo norte)"
+  },
+  "B02_Almond_Blush": {
+   "texture": "concrete_wall_008",
+   "scale": 3.2,
+   "tint": "#f3e6d6",
+   "note": "Cinta (paseo principal) y piezas de la misma familia"
+  },
+  "A04_Scarlet_Glow": {
+   "texture": "red_plaster_weathered",
+   "scale": 2.5,
+   "note": "Muros y bordes terracota"
+  },
+  "A08_Garnet_Shadow": {
+   "texture": "red_plaster_weathered",
+   "scale": 2.5,
+   "tint": "#b98a80",
+   "note": "Volumen terracota oscuro"
+  },
+  "A02_Rose_Quartz1": {
+   "texture": "patterned_concrete_pavers",
+   "scale": 2.4,
+   "note": "Senderos y solados del parque"
+  },
+  "[Concrete Scored Jointless]": {
+   "texture": "square_concrete_pavers",
+   "scale": 2.0,
+   "note": "Veredas"
+  }
+ },
+ "places": [
+  {
+   "id": "patio_urbano",
+   "name": "Patio Urbano",
+   "desc": "Remate norte del sistema, del otro lado de la calle.",
+   "x": 440.1,
+   "z": 105.2,
+   "heading": 246.8
+  },
+  {
+   "id": "aguas_danzantes",
+   "name": "Aguas Danzantes",
+   "desc": "Acceso noreste a la laguna mayor.",
+   "x": 326.3,
+   "z": 132.5,
+   "heading": 318.8
+  },
+  {
+   "id": "bosque_lapachos",
+   "name": "Bosque de Lapachos",
+   "desc": "Arboleda al norte de la laguna mayor.",
+   "x": 346.7,
+   "z": 47.1,
+   "heading": 178.9
+  },
+  {
+   "id": "paseo_escultorico",
+   "name": "Paseo Escultórico",
+   "desc": "Esculturas sobre pedestales a lo largo de la cinta, en el borde del agua.",
+   "x": 291.3,
+   "z": 10.4,
+   "heading": 142.3
+  },
+  {
+   "id": "anfiteatro_inundable",
+   "name": "Anfiteatro Inundable y Escenario Flotante «El Camalote»",
+   "desc": "Gradas que bajan al agua, frente al Escenario Flotante «El Camalote».",
+   "x": 208.0,
+   "z": -8.8,
+   "heading": 55.0
+  },
+  {
+   "id": "estar_norte",
+   "name": "Estar",
+   "desc": "Plaza de estar junto al pabellón.",
+   "x": 243.9,
+   "z": 122.2,
+   "heading": 243.4
+  },
+  {
+   "id": "pabellon",
+   "name": "Pabellón y Servicios",
+   "desc": "Velas perforadas de hormigón sobre la orilla este y el pabellón de servicios.",
+   "x": 168.6,
+   "z": 106.8,
+   "heading": 345.8
+  },
+  {
+   "id": "murales",
+   "name": "Murales Colectivos",
+   "desc": "Pabellón de murales colectivos junto a la calle.",
+   "x": 210.7,
+   "z": 128.4,
+   "heading": 149.0
+  },
+  {
+   "id": "muelles",
+   "name": "Muelles",
+   "desc": "Muelles sobre la laguna mayor.",
+   "x": 146.4,
+   "z": 97.4,
+   "heading": 274.0
+  },
+  {
+   "id": "circuito_panoramico",
+   "name": "Circuito Panorámico",
+   "desc": "La cinta cruza la laguna.",
+   "x": 68.9,
+   "z": 41.1,
+   "heading": 224.5
+  },
+  {
+   "id": "mirador_camalotal",
+   "name": "Mirador del Camalotal",
+   "desc": "Muelle-mirador hacia el interior de la laguna.",
+   "x": 60.7,
+   "z": -3.0,
+   "heading": 41.0
+  },
+  {
+   "id": "mirador_escultorico",
+   "name": "Mirador Escultórico (+3,00)",
+   "desc": "Rampa que remata en el mirador sobre el agua.",
+   "x": 45.6,
+   "z": 65.2,
+   "heading": 346.8
+  },
+  {
+   "id": "esculturas_fabriciano",
+   "name": "Esculturas Fabriciano",
+   "desc": "Esculturas de Fabriciano en el agua.",
+   "x": 1.2,
+   "z": 6.9,
+   "heading": 6.7
+  },
+  {
+   "id": "san_expedito",
+   "name": "San Expedito",
+   "desc": "Gruta de San Expedito bajo su cubierta de hormigón.",
+   "x": -82.8,
+   "z": 26.8,
+   "heading": 355.6
+  },
+  {
+   "id": "laguna_reflejos",
+   "name": "Laguna de los Reflejos",
+   "desc": "Borde oeste de la Laguna de los Reflejos.",
+   "x": -69.7,
+   "z": -72.5,
+   "heading": 96.4
+  },
+  {
+   "id": "area_ecumenica",
+   "name": "Área Ecuménica",
+   "desc": "Espacio de recogimiento bajo la cáscara de hormigón, frente al agua.",
+   "x": -113.4,
+   "z": 13.8,
+   "heading": 161.9
+  },
+  {
+   "id": "paseo_artesanos",
+   "name": "Paseo de Artesanos y Food Trucks",
+   "desc": "Paseo de artesanos, patio de comidas y food trucks.",
+   "x": -179.1,
+   "z": -71.6,
+   "heading": 92.7
+  },
+  {
+   "id": "area_picnics",
+   "name": "Área Picnics · Laguna del Encuentro",
+   "desc": "Área de picnics junto a la Laguna del Encuentro.",
+   "x": -185.1,
+   "z": -1.4,
+   "heading": 270.1
+  },
+  {
+   "id": "anfiteatro_todaro",
+   "name": "Anfiteatro Todaro",
+   "desc": "Anfiteatro Todaro, del otro lado de la avenida.",
+   "x": -223.6,
+   "z": -158.1,
+   "heading": 92.2
+  },
+  {
+   "id": "area_limnologica",
+   "name": "Área Limnológica",
+   "desc": "Aula ambiental: senderos de observación sobre la Laguna de la Biodiversidad.",
+   "x": -284.0,
+   "z": -33.9,
+   "heading": 262.5
+  },
+  {
+   "id": "aula_abierta",
+   "name": "Aula Abierta",
+   "desc": "Aula abierta, remate sur del parque.",
+   "x": -351.5,
+   "z": -77.6,
+   "heading": 283.0
+  }
+ ],
+ "start": "pabellon"
+}
