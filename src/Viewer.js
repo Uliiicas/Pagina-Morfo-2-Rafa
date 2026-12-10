@@ -4,13 +4,33 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import { patchFaceForward, makeTriplanar, makeWater } from './materials.js';
+import { patchFaceForward, makeTriplanar, makeWater, makeGround, makeFoliage } from './materials.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const DEG = Math.PI / 180;
+
+// tronco de cada árbol: vértices cerca del eje vertical y en la mitad de abajo (atributo aTrunk 0/1)
+function markTrunk(o) {
+  const g = o.geometry; if (g.attributes.aTrunk) return;
+  // eje vertical del árbol en las coordenadas de la malla (la malla puede venir rotada o cuantizada)
+  const M = new THREE.Matrix4(); if (o.isInstancedMesh) o.getMatrixAt(0, M); M.premultiply(o.matrixWorld);
+  const up = new THREE.Vector3(0, 1, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(M).invert()).normalize();
+  const p = g.attributes.position, v = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity; const c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const h = v.dot(up); lo = Math.min(lo, h); hi = Math.max(hi, h); c.add(v); }
+  c.divideScalar(p.count);
+  let rmax = 0; const rad = (q) => q.clone().sub(c).addScaledVector(up, -q.clone().sub(c).dot(up)).length();
+  for (let i = 0; i < p.count; i++) rmax = Math.max(rmax, rad(v.fromBufferAttribute(p, i)));
+  const a = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const y = (v.dot(up) - lo) / (hi - lo);
+    a[i] = (y < 0.5 && rad(v) < rmax * 0.2) ? 1 : 0;
+  }
+  g.setAttribute('aTrunk', new THREE.BufferAttribute(a, 1));
+}
 
 export class Viewer {
   constructor(container, cfg) {
@@ -152,12 +172,21 @@ export class Viewer {
       this.originals.set(o, mat);
       patchFaceForward(mat);
       if (mat.map) mat.map.anisotropy = aniso;
-      const spec = M[name];
+      // árboles: mallas instanciadas sin material en el GLB
+      const tree = !name && o.isInstancedMesh;
+      const key = tree ? '(árboles)' : name;
+      const spec = M[key];
+      if (tree) { o.userData.tree = true; markTrunk(o); }
+      const opts = { aniso, suffix: this.quality === 'low' ? '_1k' : '' };
       if (spec?.water) {
-        let w = this.overrides.get(name); if (!w) { w = makeWater(mat); this.overrides.set(name, w); this.waterMats.push(w); }
+        let w = this.overrides.get(key); if (!w) { w = makeWater(mat, spec); this.overrides.set(key, w); this.waterMats.push(w); }
         o.material = w; o.userData.water = true; this.waterMeshes.add(o);
       } else if (spec?.texture && this.quality !== 'flat') {
-        let t = this.overrides.get(name); if (!t) { t = makeTriplanar(mat, spec, { aniso, suffix: this.quality === 'low' ? '_1k' : '' }); this.overrides.set(name, t); }
+        let t = this.overrides.get(key);
+        if (!t) {
+          t = spec.kind === 'ground' ? makeGround(mat, spec, opts) : spec.kind === 'foliage' ? makeFoliage(mat, spec, opts) : makeTriplanar(mat, spec, opts);
+          this.overrides.set(key, t);
+        }
         o.userData.override = t; o.material = t;
       }
       if (spec?.color && !spec.texture) { mat.color.set(spec.color); if (mat.map && spec.dropMap) mat.map = null; }
@@ -170,7 +199,8 @@ export class Viewer {
       box.setFromObject(o);
       const sz = box.getSize(new THREE.Vector3());
       o.castShadow = !o.userData.water && sz.y > 0.25;
-      if (!o.userData.water) this.walkables.push(o);
+      // las copas de los árboles no son pisables (antes algunos lugares quedaban encima de un árbol)
+      if (!o.userData.water && !o.userData.tree) this.walkables.push(o);
       o.geometry.computeBoundsTree();
     });
     this.bounds = new THREE.Box3().setFromObject(this.model);

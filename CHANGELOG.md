@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.3 — Texturas en todo el modelo
+
+Pedido de Ulises: aplicar todas las texturas posibles, de buena calidad y gratuitas, siguiendo los renders.
+
+**Nuevas texturas (Poly Haven, CC0)**
+- **Calles de asfalto y césped.** En el GLB las calles y el césped comparten el mismo material (`Hierba - Marrón`), por eso todo se veía del mismo color. Ahora una máscara calculada desde el propio modelo separa las calles (`asphalt_02`) del césped. El césped mezcla `leafy_grass` y `sparse_grass` en manchas, para que no se vea repetido.
+- **Árboles.** Las 208 copas, que se veían blancas porque no tienen material, llevan follaje con relieve. Cada árbol tiene su color: verdes variados y algunos lapachos rosados y amarillos y ceibos, como en los renders. Los troncos se ven marrones.
+- **Edificios de la ciudad** con revoque claro (`painted_plaster_wall`), como los volúmenes blancos de los renders. **Torres rojas** con `red_plaster_weathered`.
+- **Esculturas de Fabriciano** blancas (`white_stucco`).
+- **Cordones y bordes** con hormigón cepillado (`brushed_concrete`). **Calzadas** con asfalto y **fondo de las lagunas** con barro (`brown_mud_02`).
+- El follaje es una textura propia generada por código (`pipeline/foliage.py`), libre de derechos.
+
+**Ajustes de color según los renders**
+- Solados del parque en tono arena en lugar de gris, y velas y cáscaras en un hormigón más cálido.
+- Volumen terracota más claro y agua más azul verdosa.
+- Todas las texturas tienen variaciones suaves de tono a gran escala (desgaste, humedad), para que no se vean planas.
+
+**Arreglos**
+- Algunos lugares quedaban adentro de la copa de un árbol (Área Picnics, Bosque de Lapachos) o mirando una pared a centímetros (Anfiteatro Todaro). Ahora las copas no son pisables, cada lugar se corre al punto libre más cercano y, si la vista inicial choca contra una pared, gira hacia el lado más abierto.
+
+**Celular y memoria**
+- En la computadora, el color va en 2K (1K en lo que se ve de lejos) y el relieve y la rugosidad en 1K. En el celular, el color va en 1K y el resto en 512 px.
+- Probado con emulación de Pixel 7: carga en unos 13 s en local y se ve igual que en la computadora.
+
 ## v1.2 — Celular y modelo más liviano
 
 Pedido de Ulises: que funcione en el celular y sumar más texturas.
