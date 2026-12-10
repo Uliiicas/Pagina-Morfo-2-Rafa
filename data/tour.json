@@ -37,12 +37,14 @@
  "materials": {
   "Glass_Sky Reflection_01": {
    "water": true,
-   "note": "Espejos de agua de las lagunas"
+   "note": "Espejos de agua de las lagunas",
+   "color": "#2f6470"
   },
   "Concrete 01": {
    "texture": "concrete_wall_008",
    "scale": 3.2,
-   "note": "Velas, cáscaras y losas de hormigón"
+   "note": "Velas, cáscaras y losas de hormigón",
+   "tint": "#f4ece0"
   },
   "Concrete_06_1K": {
    "texture": "concrete_wall_008",
@@ -63,13 +65,14 @@
   "A08_Garnet_Shadow": {
    "texture": "red_plaster_weathered",
    "scale": 2.5,
-   "tint": "#b98a80",
+   "tint": "#d99484",
    "note": "Volumen terracota oscuro"
   },
   "A02_Rose_Quartz1": {
    "texture": "patterned_concrete_pavers",
    "scale": 2.4,
-   "note": "Senderos y solados del parque"
+   "note": "Senderos y solados del parque",
+   "tint": "#f3e6d2"
   },
   "[Concrete Scored Jointless]": {
    "texture": "square_concrete_pavers",
@@ -77,27 +80,102 @@
    "note": "Veredas"
   },
   "Hierba - Marrón": {
+   "kind": "ground",
+   "texture": "leafy_grass",
+   "scale": 2.6,
+   "tint": "#a6cf6e",
+   "texture2": "sparse_grass",
+   "scale2": 3.2,
+   "tint2": "#c9e488",
+   "street": "asphalt_02",
+   "streetScale": 4.5,
+   "streetTint": "#e8e6e2",
+   "mask": {
+    "url": "assets/tex/ground_mask.webp",
+    "rect": [
+     -640,
+     -530,
+     1310.05,
+     920.15
+    ]
+   },
    "under": true,
-   "note": "Césped / terreno base"
+   "note": "Suelo del modelo: césped en el parque y las manzanas, asfalto en las calles (máscara)"
   },
   "Hierba - Marrón #2": {
+   "kind": "ground",
+   "texture": "leafy_grass",
+   "scale": 2.6,
+   "tint": "#a6cf6e",
+   "texture2": "sparse_grass",
+   "scale2": 3.2,
+   "tint2": "#c9e488",
+   "street": "asphalt_02",
+   "streetScale": 4.5,
+   "streetTint": "#e8e6e2",
+   "mask": {
+    "url": "assets/tex/ground_mask.webp",
+    "rect": [
+     -640,
+     -530,
+     1310.05,
+     920.15
+    ]
+   },
    "under": true
   },
   "[Asphalt New]": {
-   "under": true
+   "texture": "asphalt_02",
+   "scale": 4.5,
+   "tint": "#d8d6d2",
+   "macro": 0.35,
+   "under": true,
+   "note": "Calzadas"
   },
   "Soil_03_1K": {
-   "under": true
+   "texture": "brown_mud_02",
+   "scale": 3.0,
+   "under": true,
+   "note": "Fondo de las lagunas"
   },
   "Hormigón - 04": {
-   "texture": "concrete_wall_008",
-   "scale": 3.0,
+   "texture": "brushed_concrete",
+   "scale": 2.6,
+   "tint": "#efe8dc",
    "note": "Cordones y bordes de hormigón"
   },
   "Hormigón - 04 #2": {
-   "texture": "concrete_wall_008",
-   "scale": 3.0,
+   "texture": "brushed_concrete",
+   "scale": 2.6,
+   "tint": "#efe8dc",
    "note": "Cordones y bordes de hormigón"
+  },
+  "Pavimento - Asfalto Oscuro": {
+   "texture": "painted_plaster_wall",
+   "scale": 4.0,
+   "tint": "#fbf1e2",
+   "macro": 0.3,
+   "note": "Edificios de la ciudad (en SketchUp tienen este nombre): revoque claro como en los renders"
+  },
+  "C03_Honey_Glow": {
+   "texture": "white_stucco",
+   "scale": 1.6,
+   "tint": "#fffaf2",
+   "normal": 0.6,
+   "macro": 0.1,
+   "note": "Esculturas de Fabriciano: blancas como en los renders"
+  },
+  "[Color A04]": {
+   "texture": "red_plaster_weathered",
+   "scale": 3.0,
+   "tint": "#e2a08a",
+   "note": "Torres rojas de la ciudad"
+  },
+  "(árboles)": {
+   "kind": "foliage",
+   "texture": "foliage",
+   "scale": 2.4,
+   "note": "Copas sin material en el GLB: follaje, verdes y lapachos en flor"
   }
  },
  "places": [

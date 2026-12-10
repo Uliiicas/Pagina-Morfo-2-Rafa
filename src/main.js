@@ -64,16 +64,48 @@ class App {
 
   _snapPlace(p) {
     const w = this.walk;
-    // desde 4 m: queda bajo las cubiertas y no sobre ellas
-    let g = w.findGround(p.x, p.z, 4, 30);
+    // desde 4 m: queda bajo las cubiertas y no sobre ellas. Además el punto tiene que estar libre:
+    // sin una copa de árbol encima ni una pared pegada a los ojos.
+    const ok = (x, z) => { const g = w.findGround(x, z, 4, 30); return g !== null && this._clear(x, g, z) ? g : null; };
+    let g = ok(p.x, p.z);
     if (g === null) {
-      // buscar en espiral el punto pisable más cercano
-      outer: for (let r = 2; r <= 40; r += 2) for (let a = 0; a < 360; a += 20) {
+      // buscar en espiral el punto libre más cercano
+      outer: for (let r = 1.5; r <= 40; r += 1.5) for (let a = 0; a < 360; a += 20) {
         const x = p.x + Math.cos(a * DEG) * r, z = p.z + Math.sin(a * DEG) * r;
-        const gg = w.findGround(x, z, 4, 30); if (gg !== null) { p.x = +x.toFixed(2); p.z = +z.toFixed(2); g = gg; break outer; }
+        const gg = ok(x, z); if (gg !== null) { p.x = +x.toFixed(2); p.z = +z.toFixed(2); g = gg; break outer; }
       }
     }
-    p.y = g ?? 0.4;
+    p.y = g ?? w.findGround(p.x, p.z, 4, 30) ?? 0.4;
+    if (p.heading !== undefined) this._openHeading(p);
+  }
+
+  _clear(x, y, z) {
+    const v = this.v;
+    if (!this._treeBoxes) {
+      // caja de cada árbol (copa y tronco), una por instancia
+      this._treeBoxes = []; const M = new THREE.Matrix4();
+      v.model.traverse((o) => {
+        if (!o.userData.tree) return; o.geometry.computeBoundingBox();
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); M.premultiply(o.matrixWorld); this._treeBoxes.push(o.geometry.boundingBox.clone().applyMatrix4(M).expandByScalar(0.4)); }
+      });
+    }
+    const eye = new THREE.Vector3(x, y + 1.65, z);
+    for (const b of this._treeBoxes) if (b.containsPoint(eye) || b.containsPoint(eye.clone().setY(y + 0.5))) return false;
+    for (let a = 0; a < 360; a += 45) {
+      const h = v.hit(eye, new THREE.Vector3(Math.cos(a * DEG), 0, Math.sin(a * DEG)), 1.2, false);
+      if (h) return false;
+    }
+    return true;
+  }
+
+  // si la vista inicial de un lugar choca contra una pared cercana, mirar hacia el lado más abierto
+  _openHeading(p) {
+    const eye = new THREE.Vector3(p.x, p.y + 1.65, p.z);
+    const free = (a) => this.v.hit(eye, new THREE.Vector3(Math.cos(a * DEG), 0, Math.sin(a * DEG)), 60, false)?.distance ?? 60;
+    if (free(p.heading) >= 8) return;
+    let best = p.heading, bd = 0;
+    for (let a = 0; a < 360; a += 15) { const d = free(p.heading + a); if (d > bd + 0.01) { bd = d; best = (p.heading + a) % 360; } }
+    p.heading = best;
   }
 
   // -------------------------------------------------------------------------------- modos

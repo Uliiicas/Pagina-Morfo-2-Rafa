@@ -27,22 +27,40 @@ Resultado: `assets/model/morfo2.glb`, de 16 MB.
 
 ## 3. Materiales
 
-Por defecto se ven las **texturas del recorrido anterior**, las mismas fotográficas de Poly Haven de la v0.5. Se aplican en coordenadas de mundo (proyección triplanar), a escala real y sin depender de las UV del modelo. El botón de materiales (tecla **T**) cambia a los **materiales originales del GLB**.
+Por defecto se ven las **texturas del recorrido**: fotográficas de Poly Haven (CC0), más un follaje propio generado por código. Se aplican en coordenadas de mundo, a escala real y sin depender de las UV del modelo. Casi todas usan proyección triplanar; el suelo usa proyección plana, que es más liviana. El botón de materiales (tecla **T**) cambia a los **materiales originales del GLB**.
 
-| Material del GLB | Dónde está | Textura del recorrido | Escala |
+Los nombres de material del GLB vienen de SketchUp y no siempre dicen qué son. Por ejemplo, los edificios de la ciudad usan `Pavimento - Asfalto Oscuro`, y las calles y el césped comparten `Hierba - Marrón`. Para encontrar qué es cada uno se pintó cada material de un color y se miró el modelo desde arriba.
+
+| Material del GLB | Qué es en el modelo | Textura del recorrido | Escala |
 |---|---|---|---|
-| `Concrete 01` | Velas perforadas, cáscaras y losas | `concrete_wall_008` | 3,2 m |
+| `Concrete 01` | Velas perforadas, cáscaras y losas | `concrete_wall_008`, tono cálido | 3,2 m |
 | `Concrete_06_1K` | Losa del extremo norte | `concrete_wall_008` | 3,2 m |
 | `B02_Almond_Blush` | La cinta y piezas de la misma familia | `concrete_wall_008` con un tono arena claro | 3,2 m |
 | `A04_Scarlet_Glow` | Muros y bordes terracota | `red_plaster_weathered` | 2,5 m |
-| `A08_Garnet_Shadow` | Volumen terracota oscuro | `red_plaster_weathered`, más oscuro | 2,5 m |
-| `A02_Rose_Quartz1` | Senderos y solados del parque | `patterned_concrete_pavers` | 2,4 m |
+| `A08_Garnet_Shadow` | Volumen terracota | `red_plaster_weathered` | 2,5 m |
+| `[Color A04]` | Torres rojas de la ciudad | `red_plaster_weathered` | 3,0 m |
+| `A02_Rose_Quartz1` | Senderos y solados del parque | `patterned_concrete_pavers`, tono arena | 2,4 m |
 | `[Concrete Scored Jointless]` | Veredas | `square_concrete_pavers` | 2,0 m |
-| `Hormigón - 04` (y `#2`) | Cordones y bordes | `concrete_wall_008` | 3,0 m |
-| `Glass_Sky Reflection_01` | Espejos de agua | Agua con reflejos del cielo y ondas animadas, en el color del GLB | — |
-| Todos los demás | Césped, calles, edificios, árboles, autos, esculturas | Los del GLB, sin cambios | — |
+| `Hormigón - 04` (y `#2`) | Cordones y bordes | `brushed_concrete` | 2,6 m |
+| `Hierba - Marrón` (y `#2`) | Suelo: calles, césped del parque e interior de las manzanas | Calles: `asphalt_02`. Césped: `leafy_grass` mezclado con `sparse_grass` en manchas | 4,5 m / 2,6 m / 3,2 m |
+| `[Asphalt New]` | Calzadas | `asphalt_02` | 4,5 m |
+| `Pavimento - Asfalto Oscuro` | Edificios de la ciudad | `painted_plaster_wall`, revoque claro | 4,0 m |
+| `C03_Honey_Glow` | Esculturas de Fabriciano | `white_stucco`, blanco | 1,6 m |
+| `Soil_03_1K` | Fondo de las lagunas | `brown_mud_02` | 3,0 m |
+| *(sin material)* | Árboles (208 copas con tronco) | Follaje propio (`pipeline/foliage.py`), un color por árbol; troncos marrones | 2,4 m |
+| `Glass_Sky Reflection_01` | Espejos de agua | Agua azul verdosa con reflejos del cielo y ondas animadas | — |
+| Todos los demás | Autos, mobiliario, vidrios | Los del GLB, sin cambios | — |
 
 La correspondencia está en `data/tour.json` (`materials`). Se puede cambiar ahí sin tocar código.
+
+**Calles y césped.** Como comparten material, una máscara decide dónde va asfalto y dónde césped (`assets/tex/ground_mask.webp`, 0,7 m por píxel). Se calcula desde el propio GLB:
+
+1. `pipeline/ground_idmap.cjs` dibuja el modelo desde arriba con un color por material.
+2. `pipeline/ground_mask.py` marca como calle el suelo conectado más grande que forma bandas rectas largas (más de 130 m) y angostas (menos de 32 m), y cierra las esquinas.
+
+**Árboles.** Cada árbol toma un color según su posición: la mayoría verdes en cuatro tonos, y algunos lapachos rosados y amarillos y algún ceibo rojo, como en los renders. El tronco se detecta por la geometría: son los vértices cerca del eje y en la mitad de abajo.
+
+**Memoria.** En la computadora el color va en 2K (1K en lo que se ve de lejos) y el relieve y la rugosidad en 1K. En el celular, el color va en 1K y el resto en 512 px.
 
 Las caras con normales invertidas, comunes en modelos de SketchUp, se corrigen al dibujar orientando la normal hacia la cámara. La geometría no se modifica.
 
@@ -53,4 +71,4 @@ Los 21 lugares tienen los nombres de los espacios de la lámina. Para ubicarlos 
 ## 5. Lo que el GLB no tiene
 
 - **Patio Urbano.** En el GLB, el espejo de agua del Patio Urbano (extremo norte, del otro lado de la calle) es un hueco sin geometría. Para no ver el vacío, debajo de todo el modelo hay un suelo neutro a −0,60 m.
-- **Árboles sin material.** Los árboles (208) no tienen material asignado en SketchUp (material por defecto), por eso se ven blancos, igual que en el archivo.
+- **Árboles sin material.** Los árboles (208) no tienen material asignado en SketchUp. Con los materiales originales (tecla T) se ven blancos, igual que en el archivo; con las texturas del recorrido llevan follaje.
