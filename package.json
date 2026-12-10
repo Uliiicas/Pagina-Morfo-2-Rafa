@@ -1,0 +1,23 @@
+{
+  "name": "pagina-morfo-2-rafa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Recorrido 3D del Parque Urbano Apyra'y a partir de BASE MORFO 2.glb",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2020 --outfile=js/app.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --outfile=js/app.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "three-mesh-bvh": "^0.10.1"
+  }
+}
