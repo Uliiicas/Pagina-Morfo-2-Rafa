@@ -15,6 +15,7 @@ class App {
   async start() {
     const cfg = this.cfg = await (await fetch('data/tour.json')).json();
     const v = this.v = new Viewer($('.viewer'), cfg);
+    v.onContextLost = () => { $('.loader')?.classList.remove('done'); const l = $('.loader-label'); if (l) l.textContent = 'El navegador se quedó sin memoria de video. Cerrá otras pestañas y recargá la página (o probá con ?q=low).'; };
     document.body.classList.toggle('q-low', v.quality === 'low');
     this.walk = new Walk(v, this);
     this.aerial = new Aerial(v);

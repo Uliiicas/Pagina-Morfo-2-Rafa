@@ -158,6 +158,13 @@ export class Walk {
     if (n.dot(tmp.copy(this.v.camera.position).sub(h.point)) < 0) n.negate();
     if (h.object.userData.water) { this.ui?.toast('No se puede caminar sobre el agua'); return; }
     let dest = h.point.clone();
+    // un toque cerca del horizonte no debe lanzarte a cientos de metros: máximo 120 m por toque
+    const dd = Math.hypot(dest.x - this.pos.x, dest.z - this.pos.z);
+    if (dd > 120) {
+      const k = 120 / dd; const x = this.pos.x + (dest.x - this.pos.x) * k, z = this.pos.z + (dest.z - this.pos.z) * k;
+      const g = this.findGround(x, z, this.pos.y + 3, 30); if (g === null) { this.ui?.toast('Acercate un poco más o usá el plano'); return; }
+      dest.set(x, g, z); n = UP.clone();
+    }
     if (n.y < 0.55) {
       // clic en una pared o una cubierta: caminar hasta su pie, del lado de la cámara
       const back = tmp.copy(this.v.camera.position).sub(h.point).setY(0).normalize();

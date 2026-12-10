@@ -97,7 +97,7 @@ const TRI_NORMAL = /* glsl */`
 }
 `;
 
-export function makeTriplanar(base, spec, { aniso = 8, root = '' } = {}) {
+export function makeTriplanar(base, spec, { aniso = 8, root = '', suffix = '' } = {}) {
   const m = new THREE.MeshStandardMaterial({
     name: base.name + ' · ' + spec.texture,
     color: 0xffffff,
@@ -106,9 +106,9 @@ export function makeTriplanar(base, spec, { aniso = 8, root = '' } = {}) {
     side: THREE.DoubleSide,
   });
   const u = {
-    tpDiff: { value: loadTex(`${root}assets/tex/${spec.texture}_diff.webp`, true, aniso) },
-    tpNor: { value: loadTex(`${root}assets/tex/${spec.texture}_nor.webp`, false, aniso) },
-    tpRough: { value: loadTex(`${root}assets/tex/${spec.texture}_rough.webp`, false, aniso) },
+    tpDiff: { value: loadTex(`${root}assets/tex/${spec.texture}_diff${suffix}.webp`, true, aniso) },
+    tpNor: { value: loadTex(`${root}assets/tex/${spec.texture}_nor${suffix}.webp`, false, aniso) },
+    tpRough: { value: loadTex(`${root}assets/tex/${spec.texture}_rough${suffix}.webp`, false, aniso) },
     tpScale: { value: spec.scale ?? 3 },
     tpTint: { value: new THREE.Color(spec.tint ?? '#ffffff') },
     tpNormalStrength: { value: spec.normal ?? 1.0 },

@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.2 — Celular y modelo más liviano
+
+Pedido de Ulises: que funcione en el celular y sumar más texturas.
+
+**Celular**
+- Las esculturas de Fabriciano eran escaneos con 640.000 triángulos sueltos. Ahora se sueldan y se simplifican con la misma tolerancia de 3 mm, con normales suaves. El modelo pasa de 33 MB a **16 MB** y de 1,07 M a **546 mil triángulos**, la mitad de memoria de video.
+- En celulares las texturas fotográficas se cargan en 1K, en lugar de 2K.
+- Si el navegador se queda sin memoria de video, avisa qué hacer en vez de quedar en negro.
+- Mapa más alto y angosto en pantallas chicas, porque el parque es vertical.
+- Un toque cerca del horizonte avanza como máximo 120 m; para ir lejos está el plano.
+- Probado con emulación de Pixel 7: carga, arrastrar con el dedo para mirar, tocar para caminar y plano.
+- Para abrirlo desde el celular hay que publicarlo, por ejemplo con GitHub Pages: `localhost` solo funciona en la misma computadora.
+
+**Texturas**
+- Los cordones y bordes de hormigón (`Hormigón - 04`) ahora también usan `concrete_wall_008`.
+- Las texturas nuevas de Poly Haven y ambientCG llegan en la próxima versión, cuando el entorno tenga acceso a esos sitios.
+
 ## v1.1 — Cámara fluida, mapa de la lámina y arreglos
 
 Pedido de Ulises sobre la v1.0: se veía mal y tenía errores, la cámara se movía tosca y faltaba el mapa para trasladarse rápido.

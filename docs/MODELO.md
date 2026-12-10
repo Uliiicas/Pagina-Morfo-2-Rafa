@@ -20,10 +20,10 @@ En el plano y la brújula, el norte queda arriba.
 2. Pone metalicidad 0 a todo, salvo los materiales metálicos (aluminio y plata).
 3. Desplaza el modelo 690 m en X y 380 m en Z para que el parque quede cerca del origen. Así se evitan temblores por precisión numérica. Es solo un traslado, sin escala ni giro.
 4. Deduplica e instancia los objetos repetidos (árboles, autos, bancos) y une las mallas por material: quedan 433 mallas.
-5. **Simplificación con tolerancia absoluta de 3 mm.** Solo se tocan mallas de más de 3.000 triángulos, sobre todo los escaneos de las esculturas de Fabriciano y las combis. Sus bordes quedan bloqueados. El resultado pasa de 1,9 M a 1,07 M triángulos, sin cambios visibles.
+5. **Simplificación con tolerancia absoluta de 3 mm.** Las esculturas de Fabriciano son escaneos con caras sueltas: se sueldan por posición, se simplifican y se les recalculan normales suaves. Las demás mallas de más de 3.000 triángulos se simplifican con los bordes bloqueados. El resultado pasa de 1,9 M a 546 mil triángulos.
 6. Cuantiza las posiciones a 16 bits (≈ 2 cm sobre 1,3 km en las mallas más grandes, menos en las chicas), comprime con meshopt y pasa las texturas a WebP de hasta 2048 px.
 
-Resultado: `assets/model/morfo2.glb`, de 33 MB.
+Resultado: `assets/model/morfo2.glb`, de 16 MB.
 
 ## 3. Materiales
 
@@ -38,6 +38,7 @@ Por defecto se ven las **texturas del recorrido anterior**, las mismas fotográf
 | `A08_Garnet_Shadow` | Volumen terracota oscuro | `red_plaster_weathered`, más oscuro | 2,5 m |
 | `A02_Rose_Quartz1` | Senderos y solados del parque | `patterned_concrete_pavers` | 2,4 m |
 | `[Concrete Scored Jointless]` | Veredas | `square_concrete_pavers` | 2,0 m |
+| `Hormigón - 04` (y `#2`) | Cordones y bordes | `concrete_wall_008` | 3,0 m |
 | `Glass_Sky Reflection_01` | Espejos de agua | Agua con reflejos del cielo y ondas animadas, en el color del GLB | — |
 | Todos los demás | Césped, calles, edificios, árboles, autos, esculturas | Los del GLB, sin cambios | — |
 

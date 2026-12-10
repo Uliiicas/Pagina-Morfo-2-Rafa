@@ -88,6 +88,16 @@
   },
   "Soil_03_1K": {
    "under": true
+  },
+  "Hormigón - 04": {
+   "texture": "concrete_wall_008",
+   "scale": 3.0,
+   "note": "Cordones y bordes de hormigón"
+  },
+  "Hormigón - 04 #2": {
+   "texture": "concrete_wall_008",
+   "scale": 3.0,
+   "note": "Cordones y bordes de hormigón"
   }
  },
  "places": [
